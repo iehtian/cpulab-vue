@@ -19,8 +19,8 @@
   </div>
   <van-submit-bar
     v-if="selectedZoneId !== -1"
-    style="bottom: 50px"
     v-permission
+    placeholder
     button-text="入库新物品"
     button-color="#1989fa"
     :loading="false"
@@ -245,4 +245,8 @@ onMounted(async () => {
 })
 </script>
 
-<style scoped></style>
+<style scoped>
+:deep(.van-submit-bar) {
+  bottom: calc(var(--van-tabbar-height, 50px) + env(safe-area-inset-bottom, 0px));
+}
+</style>
