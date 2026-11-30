@@ -11,9 +11,9 @@
           :value="displayName"
         />
         <van-cell
-          title="我要反馈"
+          title="前去旧版"
           is-link
-          @click="goFeedback"
+          @click="goOldVersion"
         />
       </van-cell-group>
       <div class="btn-zone">
@@ -106,8 +106,8 @@ function toggleMode() {
   isRegister.value = !isRegister.value
 }
 
-const goFeedback = () => {
-  window.location.href = 'https://feedback.cpulab.cn/'
+const goOldVersion = () => {
+  window.location.href = 'https://old.cpulab.cn/'
 }
 
 async function onSubmit() {
