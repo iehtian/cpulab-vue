@@ -80,16 +80,6 @@
         }}</span>
       </div>
     </van-list>
-    <van-cell
-      class="date-cell"
-      :value="2026001"
-    ></van-cell>
-    <van-cell
-      class="date-cell"
-      :value="20260002"
-      @click=""
-    ></van-cell>
-    <van-button size="mini">这是按钮</van-button>
   </van-popup>
 </template>
 
