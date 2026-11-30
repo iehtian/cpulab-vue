@@ -1,5 +1,9 @@
 """认证与用户相关路由：注册、登录、认证检查、Token 刷新、个人信息、验证码。"""
 
+import os
+import time
+
+import jwt
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import (
     create_access_token,
@@ -84,6 +88,33 @@ def check_auth():
     except Exception as e:  # noqa: BLE001
         logger.exception("认证检查时发生异常: {}", e)
         return jsonify({"logged_in": False, "message": "登录状态无效，请重新登录"}), 401
+
+
+@bp.route("/widget-sso", methods=["GET"])
+@jwt_required()
+def widget_sso():
+    """为 Quackback 反馈组件签发短时效 ssoToken（复用本站登录态）"""
+    secret = os.environ.get("QUACKBACK_SIGNING_SECRET")
+    if not secret:
+        logger.error("未配置 QUACKBACK_SIGNING_SECRET，无法签发反馈组件 ssoToken")
+        return fail("反馈组件未配置", 500)
+
+    user = db_api.search_user_by_name(get_jwt_identity())
+    if not user or not user.get("id") or not user.get("email"):
+        return fail("无法生成反馈组件身份信息", 401)
+
+    now = int(time.time())
+    claims = {
+        "sub": str(user["id"]),
+        "email": user["email"],
+        "iat": now,
+        "exp": now + 300,  # 短时效，仅供本次 identify 使用
+    }
+    if user.get("user_name"):
+        claims["name"] = user["user_name"]
+
+    sso_token = jwt.encode(claims, secret, algorithm="HS256")
+    return jsonify({"ssoToken": sso_token})
 
 
 @bp.route("/login", methods=["POST"])

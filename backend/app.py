@@ -1,5 +1,8 @@
 """Flask 应用入口：组装配置、扩展与各业务路由蓝图。"""
 
+import os
+from pathlib import Path
+
 from flask import Flask, request
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
@@ -43,7 +46,23 @@ API_BLUEPRINTS = (
 )
 
 
+def _load_env_file():
+    """将仓库根目录 .env 载入 os.environ（仅服务端使用，已被 .gitignore 忽略）。"""
+    env_path = Path(__file__).resolve().parent.parent / ".env"
+    try:
+        lines = env_path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
 def create_app():
+    _load_env_file()
     app = Flask(__name__)
     app.config.from_object(Config)
 

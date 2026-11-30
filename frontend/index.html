@@ -9,5 +9,18 @@
   <body>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
+    <script>
+      (function (w, d) {
+        if (w.Quackback) return
+        w.Quackback = function () {
+          (w.Quackback.q = w.Quackback.q || []).push(arguments)
+        }
+        var s = d.createElement('script')
+        s.async = true
+        s.src = 'https://feedback.cpulab.cn/api/widget/sdk.js'
+        d.head.appendChild(s)
+      })(window, document)
+      Quackback('init')
+    </script>
   </body>
 </html>
