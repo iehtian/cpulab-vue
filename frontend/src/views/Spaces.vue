@@ -45,17 +45,22 @@
             required
             :rules="[{ required: true, message: '请输入试剂名称' }]"
           />
-          <van-radio-group
-            direction="horizontal"
-            v-model="form.unit"
-          >
-            <van-radio
-              v-for="(unit, index) in REAGENT_UNITS"
-              :key="index"
-              :name="index"
-              >{{ unit }}</van-radio
-            >
-          </van-radio-group>
+          <van-field label="单位">
+            <template #input>
+              <van-radio-group
+                direction="horizontal"
+                v-model="form.unit"
+              >
+                <van-radio
+                  v-for="(unit, index) in REAGENT_UNITS"
+                  :key="index"
+                  :name="index"
+                >
+                  {{ unit }}
+                </van-radio>
+              </van-radio-group>
+            </template>
+          </van-field>
 
           <van-field
             v-model="form.casNumber"

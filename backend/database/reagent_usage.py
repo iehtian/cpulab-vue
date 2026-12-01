@@ -177,3 +177,15 @@ def get_reagent_usage_list(reagent_id, page=1, page_size=20):
         for row in rows
     ]
     return {"total": total, "records": records}
+
+
+def get_EVENT_USE_times(reagent_id):
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT COUNT(*) FROM {REAGENT_USAGE_TABLE} WHERE reagent_id = %s AND event_type = {EVENT_USE}
+            """),
+            (reagent_id,),
+        )
+        res = cur.fetchone()
+    return res[0] if res else 0

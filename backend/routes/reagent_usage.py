@@ -50,3 +50,18 @@ def get_reagent_usage_list_api():
     except Exception as e:  # noqa: BLE001
         logger.exception(f"Error retrieving reagent usage list: {e}")
         return fail("获取使用记录列表失败", 500)
+
+
+@bp.route("/reagent/usage/EVENT_USE", methods=["GET"])
+def get_EVENT_USE_times_api():
+    """获取试剂使用记录列表"""
+    try:
+        reagent_id = request.args.get("reagent_id", type=int)
+        if not reagent_id:
+            return fail("缺少试剂信息，请刷新后重试")
+        times = db_api.get_EVENT_USE_times(reagent_id)
+        logger.info(f"Retrieved EVENT_USE times for reagent_id={reagent_id}.")
+        return jsonify({"times": times})
+    except Exception as e:  # noqa: BLE001
+        logger.exception(f"Error retrieving EVENT_USE times: {e}")
+        return fail("获取使用记录列表失败", 500)

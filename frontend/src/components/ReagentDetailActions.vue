@@ -98,7 +98,12 @@ import type { Reagent } from '@/api/reagent'
 import { addReagentUsage } from '@/api/reagentusage'
 import { useUserStore } from '@/stores/user'
 import { COUNT_BASED_CATEGORIES, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
-import { getReagentUsage, type ReagentUsage, type ReagentUsageList } from '@/api/reagentusage'
+import {
+  getReagentUsage,
+  getEventUseTimes,
+  type ReagentUsage,
+  type ReagentUsageList,
+} from '@/api/reagentusage'
 const showUsageListPopup = ref(false)
 
 const props = defineProps<{
@@ -200,12 +205,8 @@ watch(
   async () => {
     editable.value = false
     if (!props.reagent) return
-    const usageListData: ReagentUsageList = await getReagentUsage(
-      props.reagent?.id,
-      usagePage.value,
-    )
-    const init = 1
-    editable.value = !(usageListData.total - init)
+    const times: ReagentUsageList = await getEventUseTimes(props.reagent?.id)
+    editable.value = !times
   },
 )
 </script>

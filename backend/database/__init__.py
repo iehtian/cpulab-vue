@@ -11,6 +11,7 @@ from .pgsql_client import initialize_database
 from .pgsql_config import get_connection
 from .reagent_usage import (
     add_reagent_usage,
+    get_EVENT_USE_times,
     get_reagent_usage,
     get_reagent_usage_list,
     open_reagent,
@@ -84,4 +85,5 @@ __all__ = [
     "get_duty_log",
     "get_duty_roster",
     "get_all_reagents",
+    "get_EVENT_USE_times",
 ]

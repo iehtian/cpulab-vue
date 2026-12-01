@@ -31,4 +31,19 @@ async function getReagentUsage(reagentId: number, page: number): Promise<Reagent
   return response.data.usage_list
 }
 
-export { addReagentUsage, getReagentUsage, type ReagentUsage, type ReagentUsageList }
+async function getEventUseTimes(reagentId: number) {
+  const response = await service.get(`/api/reagent/usage/EVENT_USE`, {
+    params: {
+      reagent_id: reagentId,
+    },
+  })
+  return response.data.times
+}
+
+export {
+  addReagentUsage,
+  getReagentUsage,
+  getEventUseTimes,
+  type ReagentUsage,
+  type ReagentUsageList,
+}
