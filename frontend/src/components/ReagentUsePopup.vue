@@ -9,10 +9,10 @@
   >
     <van-field
       v-model="usageInput"
-      type="digit"
+      type="number"
       label="记录用量"
       placeholder="请输入用量（ml）"
-      :formatter="onlyNumber"
+      :formatter="limitDecimals"
     />
   </van-dialog>
 </template>
@@ -25,7 +25,7 @@ const visible = defineModel<boolean>('show', { required: true })
 const usageInput = defineModel<string>('value', { default: '' })
 
 const handleConfirm = () => {
-  emit('confirm', usageInput.value)
+  emit('confirm', Number(usageInput.value).toFixed(PRECISION))
   usageInput.value = ''
 }
 
@@ -34,5 +34,12 @@ const isUsageValid = computed(() => {
   return usageInput.value !== '' && Number.isFinite(n) && n > 0
 })
 
-const onlyNumber = (value: string) => value.replace(/[^\d]/g, '')
+const PRECISION = 3
+
+// 截断多余小数位、去掉负号，保留 "1." 中间态
+const limitDecimals = (value: string) => {
+  const v = value.replace('-', '')
+  const dot = v.indexOf('.')
+  return dot === -1 ? v : v.slice(0, dot + 1 + PRECISION)
+}
 </script>
