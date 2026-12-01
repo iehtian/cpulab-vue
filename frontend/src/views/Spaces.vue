@@ -45,6 +45,18 @@
             required
             :rules="[{ required: true, message: '请输入试剂名称' }]"
           />
+          <van-radio-group
+            direction="horizontal"
+            v-model="form.unit"
+          >
+            <van-radio
+              v-for="(unit, index) in REAGENT_UNITS"
+              :key="index"
+              :name="index"
+              >{{ unit }}</van-radio
+            >
+          </van-radio-group>
+
           <van-field
             v-model="form.casNumber"
             name="casNumber"
@@ -121,7 +133,7 @@ import { showToast } from 'vant'
 import ZoneDisplayNode from '@/components/ZoneDisplayNode.vue'
 import ReagentList from '@/components/ReagentList.vue'
 import ReagentDetailActions from '@/components/ReagentDetailActions.vue'
-import { categoryColumns, ReagentCategory } from '@/constants/reagent'
+import { categoryColumns, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
 import { getZonesBySpace } from '@/api/zones'
 import type { Zone } from '@/api/zones'
 import { upsertReagent, getReagentsByZone } from '@/api/reagent'
@@ -143,6 +155,7 @@ const initialForm = () => ({
   category: ReagentCategory.NORMAL as ReagentCategory,
   capacity: '',
   bottleCount: '',
+  unit: 0,
 })
 const form = reactive(initialForm())
 // 显示文本直接派生自 form.category，新增/编辑/重置三条路径都不用单独维护
@@ -196,6 +209,7 @@ const onSubmit = async (values: Record<string, string>) => {
     category: form.category,
     capacity: capacity ? Number(capacity) : null,
     bottleCount: bottleCount ? Number(bottleCount) : null,
+    unit: form.unit,
   }
   await upsertReagent(payload, userStore.userId)
   await fetchReagents()
@@ -217,6 +231,7 @@ const onReagentEdit = () => {
   form.capacity = reagent.capacity != null ? String(reagent.capacity) : ''
   form.bottleCount = reagent.bottleCount != null ? String(reagent.bottleCount) : ''
   showFormPopup.value = true
+  form.unit = reagent.unit
 }
 
 // 沿 activePath 逐层下钻，把 selectedZoneId 定位到当前路径对应的 zone；路径不足的层默认选第一项

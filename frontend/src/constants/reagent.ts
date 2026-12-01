@@ -5,6 +5,7 @@ export enum ReagentCategory {
   BIOLOGICAL = 3, // 生物试剂
   CHROMATOGRAPHY = 4, // 色谱级试剂
 }
+export const REAGENT_UNITS = ['ml', 'g'] as const
 
 export const CATEGORY_MAP: Record<
   ReagentCategory,

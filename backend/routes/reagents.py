@@ -21,6 +21,7 @@ def upsert_reagent_api():
         category = data.get("category")
         capacity = data.get("capacity")
         bottle_count = data.get("bottle_count")
+        unit = data.get("unit")
 
         if not zone_id or not name or not category:
             return fail("请填写完整：所在区域、试剂名称、类别")
@@ -34,6 +35,7 @@ def upsert_reagent_api():
         db_api.upsert_reagent(
             zone_id,
             user_id,
+            unit=unit,
             name=name,
             cas_number=cas_number,
             category=category,

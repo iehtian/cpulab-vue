@@ -199,7 +199,8 @@ watch(
       props.reagent?.id,
       usagePage.value,
     )
-    editable.value = !usageListData.total
+    const init = 1
+    editable.value = !(usageListData.total - init)
   },
 )
 </script>

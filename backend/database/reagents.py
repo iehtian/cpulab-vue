@@ -18,6 +18,7 @@ def create_reagent_table():
                 zone_id INTEGER REFERENCES {ZONE_TABLE}(id) ON DELETE CASCADE,
                 name TEXT NOT NULL,
                 CAS_number TEXT,
+                unit integer,
                 -- 试剂类别: 1=普通试剂, 2=危化品, 3=生物试剂, 4=色谱级试剂
                 category INTEGER NOT NULL,
                 -- 仅色谱级试剂和危化品使用, 其余类别必须为 NULL
@@ -41,6 +42,7 @@ def upsert_reagent(
     zone_id,
     user_id,
     *,
+    unit=_unset,
     name=_unset,
     category=_unset,
     cas_number=_unset,
@@ -58,6 +60,7 @@ def upsert_reagent(
         "category": category,
         "CAS_number": cas_number,
         "capacity": capacity,
+        "unit": unit,
         "bottle_count": bottle_count,
         "need2restock": needs_restock,
     }
@@ -116,7 +119,7 @@ def get_reagents_by_zone(zone_id):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(
             dynamic_sql(f"""
-            SELECT r.id, r.zone_id, r.name, r.CAS_number, r.category, r.capacity,
+            SELECT r.id, r.zone_id, r.name, r.CAS_number,  r.unit,r.category, r.capacity,
                 r.bottle_count,  r.need2restock,
                  u.remaining_after
             FROM {REAGENT_TABLE} AS r
@@ -138,11 +141,12 @@ def get_reagents_by_zone(zone_id):
                 "zoneId": row[1],
                 "name": row[2],
                 "casNumber": row[3],
-                "category": row[4],
-                "capacity": float(row[5]) if row[5] is not None else None,
-                "bottleCount": row[6],
-                "need2restock": row[7],
-                "lastRemainder": row[8],
+                "unit": row[4],
+                "category": row[5],
+                "capacity": float(row[6]) if row[6] is not None else None,
+                "bottleCount": row[7],
+                "need2restock": row[8],
+                "lastRemainder": row[9],
             }
             for row in rows
         ]
@@ -184,7 +188,7 @@ def get_need2restock_reagents():
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(
             dynamic_sql(f"""
-            SELECT r.id, r.zone_id, r.name, r.CAS_number, r.category, r.capacity,
+            SELECT r.id, r.zone_id, r.name, r.CAS_number,  r.unit,r.category, r.capacity,
                 r.bottle_count,  r.need2restock,
                 u.remaining_after
             FROM {REAGENT_TABLE} AS r
@@ -206,11 +210,12 @@ def get_need2restock_reagents():
                 "zoneId": row[1],
                 "name": row[2],
                 "casNumber": row[3],
-                "category": row[4],
-                "capacity": float(row[5]) if row[5] is not None else None,
-                "bottleCount": row[6],
-                "need2restock": row[7],
-                "lastRemainder": row[8],
+                "unit": row[4],
+                "category": row[5],
+                "capacity": float(row[6]) if row[6] is not None else None,
+                "bottleCount": row[7],
+                "need2restock": row[8],
+                "lastRemainder": row[9],
             }
             for row in rows
         ]
@@ -222,7 +227,7 @@ def get_frequently_used_reagents(user_id):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(
             dynamic_sql(f"""
-            SELECT r.id, r.zone_id, r.name, r.CAS_number, r.category, r.capacity,
+            SELECT r.id, r.zone_id, r.name, r.CAS_number, r.unit,r.category, r.capacity,
                 r.bottle_count,  r.need2restock,
                 t.use_count,
                 u.remaining_after
@@ -251,12 +256,13 @@ def get_frequently_used_reagents(user_id):
                 "zoneId": row[1],
                 "name": row[2],
                 "casNumber": row[3],
-                "category": row[4],
-                "capacity": float(row[5]) if row[5] is not None else None,
-                "bottleCount": row[6],
-                "need2restock": row[7],
-                "times": row[8],
-                "lastRemainder": row[9],
+                "unit": row[4],
+                "category": row[5],
+                "capacity": float(row[6]) if row[6] is not None else None,
+                "bottleCount": row[7],
+                "need2restock": row[8],
+                "times": row[9],
+                "lastRemainder": row[10],
             }
             for row in rows
         ]
@@ -282,7 +288,7 @@ def get_all_reagents():
                 FROM zone_chain
                 GROUP BY start_zone
             )
-            SELECT r.id, r.zone_id, r.name, r.CAS_number, r.category, r.capacity,
+            SELECT r.id, r.zone_id, r.name, r.CAS_number,r.unit, r.category, r.capacity,
                 r.bottle_count, r.need2restock,
                 u.remaining_after, s.sites
             FROM {REAGENT_TABLE} AS r
@@ -304,12 +310,13 @@ def get_all_reagents():
                 "zoneId": row[1],
                 "name": row[2],
                 "casNumber": row[3],
-                "category": row[4],
-                "capacity": float(row[5]) if row[5] is not None else None,
-                "bottleCount": row[6],
-                "need2restock": row[7],
-                "lastRemainder": row[8],
-                "sites": row[9] if row[9] is not None else [],
+                "unit": row[4],
+                "category": row[5],
+                "capacity": float(row[6]) if row[6] is not None else None,
+                "bottleCount": row[7],
+                "need2restock": row[8],
+                "lastRemainder": row[9],
+                "sites": row[10] if row[10] is not None else [],
             }
             for row in rows
         ]

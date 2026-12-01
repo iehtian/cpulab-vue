@@ -6,6 +6,7 @@ export interface Reagent {
   zoneId: number
   name: string
   casNumber: string
+  unit: number
   category: ReagentCategory
   capacity: number | null
   bottleCount: number | null
@@ -32,6 +33,7 @@ export async function upsertReagent(payload: ReagentPayload, userId: number): Pr
     category: payload.category,
     capacity: payload.capacity,
     bottle_count: payload.bottleCount,
+    unit: payload.unit,
   })
 }
 
