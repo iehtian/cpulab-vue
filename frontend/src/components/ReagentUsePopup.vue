@@ -11,7 +11,7 @@
       v-model="usageInput"
       type="number"
       label="记录用量"
-      placeholder="请输入用量（ml）"
+      :placeholder="`请输入用量（${REAGENT_UNITS[unit]}）`"
       :formatter="limitDecimals"
     />
   </van-dialog>
@@ -19,6 +19,8 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { REAGENT_UNITS } from '@/constants/reagent'
+defineProps<{ unit: number }>()
 
 const emit = defineEmits<{ confirm: [value: string] }>()
 const visible = defineModel<boolean>('show', { required: true })

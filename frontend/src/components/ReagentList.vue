@@ -30,7 +30,7 @@
           "
           class="usage-info"
         >
-          {{ reagent.lastRemainder ?? '-' }}ml
+          {{ reagent.lastRemainder ?? '-' }}{{ REAGENT_UNITS[reagent.unit] }}
         </div>
       </div>
     </van-tag>
@@ -44,7 +44,7 @@
 
 <script setup lang="ts">
 import type { Reagent } from '@/api/reagent'
-import { CATEGORY_MAP, ReagentCategory } from '@/constants/reagent'
+import { CATEGORY_MAP, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
 
 defineProps<{ reagents: Reagent[] }>()
 
