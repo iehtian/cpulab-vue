@@ -52,6 +52,24 @@ def get_reagent_usage_list_api():
         return fail("获取使用记录列表失败", 500)
 
 
+@bp.route("/reagent/usage/range", methods=["GET"])
+def get_reagent_usage_range_api():
+    """获取指定时间范围内的试剂使用记录"""
+    try:
+        reagent_id = request.args.get("reagent_id", type=int)
+        start_time = request.args.get("start_time")
+        end_time = request.args.get("end_time")
+        if not reagent_id or not start_time or not end_time:
+            return fail("缺少必要参数，请刷新后重试")
+
+        usage_range = db_api.get_reagent_usage_range(reagent_id, start_time, end_time)
+        logger.info(f"Retrieved reagent usage range for reagent_id={reagent_id}.")
+        return jsonify({"usage_range": usage_range})
+    except Exception as e:  # noqa: BLE001
+        logger.exception(f"Error retrieving reagent usage range: {e}")
+        return fail("获取使用记录范围失败", 500)
+
+
 @bp.route("/reagent/usage/EVENT_USE", methods=["GET"])
 def get_EVENT_USE_times_api():
     """获取试剂使用记录列表"""

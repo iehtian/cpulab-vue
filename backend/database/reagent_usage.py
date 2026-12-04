@@ -179,6 +179,42 @@ def get_reagent_usage_list(reagent_id, page=1, page_size=20):
     return {"total": total, "records": records}
 
 
+def get_reagent_usage_range(reagent_id, start_time, end_time):
+    """获取指定试剂的使用记录"""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT r.id,
+                   u.user_name,
+                   r.event_type,
+                   r.amount,
+                   r.remaining_after,
+                   r.usage_time,
+                   COUNT(*) OVER () AS total   -- 窗口函数顺带算出总数
+            FROM {REAGENT_USAGE_TABLE} r
+            LEFT JOIN {USER_TABLE} u ON u.id = r.user_id
+            WHERE r.reagent_id = %s AND r.usage_time >= %s AND r.usage_time <= %s
+            ORDER BY r.usage_time DESC, r.id DESC
+            """),
+            (reagent_id, start_time, end_time),
+        )
+        rows = cur.fetchall()
+
+    total = rows[0][6] if rows else 0
+    records = [
+        {
+            "id": row[0],
+            "user_name": row[1],
+            "event_type": row[2],
+            "amount": row[3],
+            "remaining_after": row[4],
+            "usage_time": row[5].strftime("%Y-%m-%d %H:%M:%S") if row[5] else None,
+        }
+        for row in rows
+    ]
+    return {"total": total, "records": records}
+
+
 def get_EVENT_USE_times(reagent_id):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(

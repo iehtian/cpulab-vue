@@ -14,6 +14,7 @@ from .reagent_usage import (
     get_EVENT_USE_times,
     get_reagent_usage,
     get_reagent_usage_list,
+    get_reagent_usage_range,
     open_reagent,
 )
 from .reagents import (
@@ -86,4 +87,5 @@ __all__ = [
     "get_duty_roster",
     "get_all_reagents",
     "get_EVENT_USE_times",
+    "get_reagent_usage_range",
 ]

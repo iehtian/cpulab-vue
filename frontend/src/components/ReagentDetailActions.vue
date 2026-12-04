@@ -52,6 +52,20 @@
     position="bottom"
     height="70%"
   >
+    <van-cell
+      title="使用记录"
+      is-link
+      @click="showCalendar = true"
+    />
+    <van-calendar
+      v-model:show="showCalendar"
+      type="range"
+      :default-date="defaultDateRange"
+      :min-date="new Date(2026, 0, 1)"
+      :max-date="new Date()"
+      :allow-same-day="true"
+      @confirm="onConfirm"
+    />
     <van-list
       v-model:loading="usageLoading"
       :finished="usageFinished"
@@ -99,12 +113,17 @@ import { addReagentUsage } from '@/api/reagentusage'
 import { useUserStore } from '@/stores/user'
 import { COUNT_BASED_CATEGORIES, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
 import {
-  getReagentUsage,
+  getReagentUsageByDate,
   getEventUseTimes,
   type ReagentUsage,
   type ReagentUsageList,
 } from '@/api/reagentusage'
+import { dateStr } from '@/utils/date'
 const showUsageListPopup = ref(false)
+const defaultDateRange = ref<[Date, Date]>([
+  new Date(new Date().setDate(new Date().getDate() - 7)), // 开始
+  new Date(), // 结束
+])
 
 const props = defineProps<{
   reagent?: Reagent
@@ -165,27 +184,40 @@ const confirmDelete = async () => {
   emit('refresh')
 }
 
-// van-list 在 van-popup 里 immediate-check 时机不可靠（挂载时弹窗还在滑入动画中），
-// 改为打开弹窗时手动加载第一页，同时重置状态避免混入上一个试剂的记录
-const openUsageList = () => {
-  usageList.value = []
-  usagePage.value = 1
-  usageFinished.value = false
-  showUsageListPopup.value = true
-  UsageOnLoad()
-}
 const usageList = ref<ReagentUsage[]>([])
-const usagePage = ref(1)
 const usageLoading = ref(false)
 const usageFinished = ref(false)
-const UsageOnLoad = async () => {
+
+const showCalendar = ref(false)
+
+const openUsageList = () => {
+  usageList.value = []
+  usageFinished.value = false
+  showUsageListPopup.value = true
+  UsageOnLoad(dateStr(defaultDateRange.value[0]), dateStr(defaultDateRange.value[1]))
+}
+
+const onConfirm = (dateRange: [Date, Date]) => {
+  if (!props.reagent) return
+  const startTime = dateStr(dateRange[0])
+  const endTime = dateStr(dateRange[1])
+  usageList.value = []
+  usageFinished.value = false
+  showCalendar.value = false
+  UsageOnLoad(startTime, endTime)
+}
+
+const UsageOnLoad = async (startTime: string, endTime: string) => {
   if (!props.reagent) return
   usageLoading.value = true
   try {
-    const usageListData: ReagentUsageList = await getReagentUsage(props.reagent.id, usagePage.value)
+    const usageListData: ReagentUsageList = await getReagentUsageByDate(
+      props.reagent.id,
+      startTime,
+      endTime,
+    )
     usageList.value.push(...usageListData.records)
-    usagePage.value += 1
-    usageFinished.value = usageListData.records.length < 20
+    usageFinished.value = true
   } catch {
     // 请求失败时停止 van-list 继续触发 load，避免 loading 卡死
     usageFinished.value = true
