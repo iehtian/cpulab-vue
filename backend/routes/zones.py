@@ -39,3 +39,16 @@ def get_zone_api(space_id):
     except Exception as e:  # noqa: BLE001
         logger.exception("获取区域信息时发生异常: {}", e)
         return fail("获取区域信息失败", 500)
+
+
+@bp.route("/zone/delete/<int:zone_id>", methods=["DELETE"])
+@jwt_required()
+def delete_zone_api(zone_id):
+    """删除区域信息"""
+    try:
+        db_api.delete_zone_by_id(zone_id)
+        logger.info("区域信息已删除| 区域ID: {}", zone_id)
+        return jsonify({"message": "区域删除成功"})
+    except Exception as e:  # noqa: BLE001
+        logger.exception("删除区域信息时发生异常: {}", e)
+        return fail("删除区域信息失败", 500)
