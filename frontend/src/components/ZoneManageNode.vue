@@ -38,6 +38,7 @@
         :area="child"
         :depth="depth + 1"
         @add="onAdd"
+        @delete="onDelete"
       />
     </div>
   </div>
