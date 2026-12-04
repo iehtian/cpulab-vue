@@ -12,6 +12,7 @@ dependencies = [
     "flask-jwt-extended>=4.7.4",
     "gunicorn>=26.0.0",
     "loguru>=0.7.3",
+    "openpyxl>=3.1.5",
     "playwright>=1.62.0",
     "psycopg[binary]>=3.2",
     "redis>=8.1.0",

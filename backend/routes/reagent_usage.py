@@ -1,7 +1,12 @@
-from flask import Blueprint, jsonify, request
+import io
+
+from flask import Blueprint, jsonify, request, send_file
 from flask_jwt_extended import jwt_required
+from openpyxl import Workbook
+from openpyxl.utils import get_column_letter
 
 import database as db_api
+from database.reagent_usage import EVENT_SET
 from log_config import logger
 from utils.helpers import fail
 
@@ -65,3 +70,61 @@ def get_EVENT_USE_times_api():
     except Exception as e:  # noqa: BLE001
         logger.exception(f"Error retrieving EVENT_USE times: {e}")
         return fail("获取使用记录列表失败", 500)
+
+
+@bp.route("/reagent/usage/output", methods=["POST"])
+def output_reagent_usage():
+    data = request.get_json()
+    reagent_id = data.get("reagent_id")
+    start_time = data.get("start_time")
+    end_time = data.get("end_time")
+    unit = data.get("unit")
+    reagent_type = data.get("reagent_type", 1)  # 默认为1，表示普通试剂
+    if not reagent_id or not start_time or not end_time:
+        return fail("缺少必要参数，请刷新后重试")
+    usage_range = db_api.get_reagent_usage_range(reagent_id, start_time, end_time)
+    recards = usage_range.get("records", [])
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "使用记录"
+
+    headers = [
+        "使用人",
+        "使用时间",
+    ]
+    if reagent_type != 3:
+        headers += [f"使用量({unit})", f"剩余量({unit})", "操作"]
+
+    events = {
+        1: "使用",
+        2: "补货",
+    }
+
+    ws.append(headers)
+    for record in recards:
+        therecord = []
+        therecord.append(record["user_name"])
+        therecord.append(record["usage_time"])
+
+        if reagent_type != 3:
+            if record["event_type"] == EVENT_SET:
+                therecord.append("-")
+            else:
+                therecord.append(record["amount"])
+            therecord.append(record["remaining_after"])
+            therecord.append(events.get(record["event_type"], "未知"))
+        ws.append(therecord)
+
+    col_widths = [14, 22, 14, 14, 10]  # 使用人 / 使用时间 / 使用量 / 剩余量 / 操作
+    for i, w in enumerate(col_widths[: len(headers)], start=1):
+        ws.column_dimensions[get_column_letter(i)].width = w
+
+    bio = io.BytesIO()
+    wb.save(bio)
+    bio.seek(0)
+    return send_file(
+        bio,
+        as_attachment=True,
+        download_name=f"reagent_{reagent_id}_{start_time}_{end_time}.xlsx",
+        mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )

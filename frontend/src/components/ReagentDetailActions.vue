@@ -61,7 +61,7 @@
         plain
         type="primary"
         size="mini"
-        @click.stop="openUsageList"
+        @click.stop="exportUsageList"
         >导出为表格</van-button
       >
     </van-cell>
@@ -83,7 +83,7 @@
         <span>使用时间</span>
         <span v-if="showAmountCols">使用量</span>
         <span v-if="showAmountCols">剩余量</span>
-        <span v-if="showAmountCols">类别</span>
+        <span v-if="showAmountCols">操作</span>
       </div>
       <div class="usage-scroll">
         <van-loading
@@ -134,6 +134,7 @@ import { useUserStore } from '@/stores/user'
 import { COUNT_BASED_CATEGORIES, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
 import {
   getReagentUsageByDate,
+  outputReagentUsageToExcel,
   getEventUseTimes,
   type ReagentUsage,
   type ReagentUsageList,
@@ -195,6 +196,18 @@ const requestRestock = async (reagentId: number, need2restock: boolean) => {
   } catch (error) {
     console.error('标记需要补货失败:', error)
   }
+}
+
+function exportUsageList() {
+  if (!props.reagent) return
+    outputReagentUsageToExcel(
+      props.reagent.id,
+      startTimeText.value,
+      endTimeText.value,
+      REAGENT_UNITS.at(props.reagent.unit ?? 0) ?? 'ml',
+      props.reagent.category,
+      props.reagent.name,
+    )
 }
 
 const showDeleteDialog = ref(false)

@@ -133,7 +133,6 @@ def get_reagent_usage(reagent_id):
 
     if record is None:
         return {"usage_count": 0, "user_name": None, "remaining": None}
-    #  开瓶贴标不应算作一次使用
     return {
         "usage_count": record[0],
         "user_name": record[1],

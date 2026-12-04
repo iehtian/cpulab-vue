@@ -35,6 +35,38 @@ async function getReagentUsageByDate(
   return response.data.usage_range
 }
 
+async function outputReagentUsageToExcel(
+  reagentId: number,
+  startTime: string,
+  endTime: string,
+  unit: string,
+  reagentType: number,
+  reagentName: string,
+): Promise<void> {
+  const response = await service.post(
+    `/api/reagent/usage/output`,
+    {
+      reagent_id: reagentId,
+      start_time: startTime,
+      end_time: endTime,
+      unit: unit,
+      reagent_type: reagentType,
+    },
+    { responseType: 'blob', timeout: 30000 },
+  )
+  const blob = new Blob([response.data], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  })
+  const url = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.setAttribute('download', `${reagentName}_${startTime}_${endTime}.xlsx`)
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  window.URL.revokeObjectURL(url)
+}
+
 async function getEventUseTimes(reagentId: number) {
   const response = await service.get(`/api/reagent/usage/EVENT_USE`, {
     params: {
@@ -47,6 +79,7 @@ async function getEventUseTimes(reagentId: number) {
 export {
   addReagentUsage,
   getReagentUsageByDate,
+  outputReagentUsageToExcel,
   getEventUseTimes,
   type ReagentUsage,
   type ReagentUsageList,
