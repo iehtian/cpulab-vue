@@ -13,7 +13,6 @@ from .reagent_usage import (
     add_reagent_usage,
     get_EVENT_USE_times,
     get_reagent_usage,
-    get_reagent_usage_list,
     get_reagent_usage_range,
     open_reagent,
 )
@@ -80,7 +79,6 @@ __all__ = [
     "upsert_plan_field",
     "upsert_reagent",
     "upsert_user",
-    "get_reagent_usage_list",
     "update_space_name",
     "delete_zone_by_id",
     "get_duty_log",

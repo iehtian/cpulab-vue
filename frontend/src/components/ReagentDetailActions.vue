@@ -53,10 +53,18 @@
     height="70%"
   >
     <van-cell
-      title="使用记录"
+      class="date-cell"
       is-link
       @click="showCalendar = true"
-    />
+      >{{ startTimeText }} ~ {{ endTimeText }}
+      <van-button
+        plain
+        type="primary"
+        size="mini"
+        @click.stop="openUsageList"
+        >导出为表格</van-button
+      >
+    </van-cell>
     <van-calendar
       v-model:show="showCalendar"
       type="range"
@@ -66,12 +74,7 @@
       :allow-same-day="true"
       @confirm="onConfirm"
     />
-    <van-list
-      v-model:loading="usageLoading"
-      :finished="usageFinished"
-      finished-text="没有更多了"
-      @load="UsageOnLoad"
-    >
+    <div class="usage-body">
       <div
         class="usage-row usage-header"
         :class="{ 'usage-row--compact': !showAmountCols }"
@@ -80,25 +83,42 @@
         <span>使用时间</span>
         <span v-if="showAmountCols">使用量</span>
         <span v-if="showAmountCols">剩余量</span>
+        <span v-if="showAmountCols">类别</span>
       </div>
-      <div
-        v-for="item in usageList"
-        :key="item.id"
-        class="usage-row"
-        :class="{ 'usage-row--compact': !showAmountCols }"
-      >
-        <span>{{ item.user_name }}</span>
-        <span>{{ item.usage_time.slice(0, 16) }}</span>
-        <span v-if="showAmountCols">{{
-          item.amount != null ? item.amount + (REAGENT_UNITS.at(reagent?.unit ?? 0) ?? 'ml') : '—'
-        }}</span>
-        <span v-if="showAmountCols">{{
-          item.remaining_after != null
-            ? item.remaining_after + (REAGENT_UNITS.at(reagent?.unit ?? 0) ?? 'ml')
-            : '—'
-        }}</span>
+      <div class="usage-scroll">
+        <van-loading
+          v-if="usageLoading"
+          class="usage-tip"
+          size="20"
+        >
+          加载中…
+        </van-loading>
+        <van-empty
+          v-else-if="!usageList.length"
+          description="该时间范围内没有使用记录"
+        />
+        <div
+          v-for="item in usageList"
+          :key="item.id"
+          class="usage-row"
+          :class="{ 'usage-row--compact': !showAmountCols }"
+        >
+          <span>{{ item.user_name }}</span>
+          <span>{{ item.usage_time.slice(0, 16) }}</span>
+          <span v-if="showAmountCols">{{
+            item.amount != null || item.amount === 0
+              ? item.amount + (REAGENT_UNITS.at(reagent?.unit ?? 0) ?? 'ml')
+              : '—'
+          }}</span>
+          <span v-if="showAmountCols">{{
+            item.remaining_after != null
+              ? item.remaining_after + (REAGENT_UNITS.at(reagent?.unit ?? 0) ?? 'ml')
+              : '—'
+          }}</span>
+          <span v-if="showAmountCols">{{ item.event_type === 'EVENT_USE' ? '使用' : '设置' }}</span>
+        </div>
       </div>
-    </van-list>
+    </div>
   </van-popup>
 </template>
 
@@ -136,6 +156,8 @@ const emit = defineEmits<{
 
 const visible = defineModel<boolean>('show', { default: false })
 const userStore = useUserStore()
+const startTimeText = ref(dateStr(defaultDateRange.value[0]))
+const endTimeText = ref(dateStr(defaultDateRange.value[1]))
 
 // 危化品/生物试剂按次计数直接记录，其余类别弹窗手动录入用量
 const showUsagePopup = ref(false)
@@ -186,25 +208,22 @@ const confirmDelete = async () => {
 
 const usageList = ref<ReagentUsage[]>([])
 const usageLoading = ref(false)
-const usageFinished = ref(false)
 
 const showCalendar = ref(false)
 
 const openUsageList = () => {
   usageList.value = []
-  usageFinished.value = false
   showUsageListPopup.value = true
-  UsageOnLoad(dateStr(defaultDateRange.value[0]), dateStr(defaultDateRange.value[1]))
+  UsageOnLoad(startTimeText.value, endTimeText.value)
 }
 
 const onConfirm = (dateRange: [Date, Date]) => {
   if (!props.reagent) return
-  const startTime = dateStr(dateRange[0])
-  const endTime = dateStr(dateRange[1])
+  startTimeText.value = dateStr(dateRange[0])
+  endTimeText.value = dateStr(dateRange[1])
   usageList.value = []
-  usageFinished.value = false
   showCalendar.value = false
-  UsageOnLoad(startTime, endTime)
+  UsageOnLoad(startTimeText.value, endTimeText.value)
 }
 
 const UsageOnLoad = async (startTime: string, endTime: string) => {
@@ -216,11 +235,9 @@ const UsageOnLoad = async (startTime: string, endTime: string) => {
       startTime,
       endTime,
     )
-    usageList.value.push(...usageListData.records)
-    usageFinished.value = true
-  } catch {
-    // 请求失败时停止 van-list 继续触发 load，避免 loading 卡死
-    usageFinished.value = true
+    usageList.value = usageListData?.records ?? []
+  } catch (error) {
+    console.error('获取使用记录失败:', error)
   } finally {
     usageLoading.value = false
   }
@@ -244,9 +261,20 @@ watch(
 </script>
 
 <style scoped>
+.date-cell :deep(.van-cell__value) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.date-cell :deep(.van-cell__right-icon) {
+  margin-left: 8px;
+}
+
 .usage-row {
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr 1fr 0.8fr;
   padding: 10px 16px;
   font-size: 14px;
   border-bottom: 1px solid #ebedf0;
@@ -258,11 +286,25 @@ watch(
   grid-template-columns: 1fr 2fr;
 }
 
+.usage-body {
+  display: flex;
+  flex-direction: column;
+  height: calc(100% - 44px); /* 减去顶部 van-cell 的高度 */
+}
+
+.usage-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.usage-tip {
+  padding: 24px 0;
+  text-align: center;
+}
+
 .usage-header {
-  position: sticky;
-  top: 0;
   background: #f7f8fa;
   font-weight: 600;
-  z-index: 1;
 }
 </style>

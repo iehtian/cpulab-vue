@@ -6,6 +6,7 @@ interface ReagentUsage {
   amount?: number
   remaining_after?: number
   usage_time: string
+  event_type: 'EVENT_USE' | 'EVENT_SET'
 }
 interface ReagentUsageList {
   total: number
@@ -19,31 +20,19 @@ async function addReagentUsage(reagentId: number, userId: number, amount?: numbe
   })
 }
 
-async function getReagentUsage(reagentId: number, page: number): Promise<ReagentUsageList> {
-  const response = await service.get(`/api/reagent/usage/list`, {
-    params: {
-      reagent_id: reagentId,
-      page: page,
-      page_size: 20,
-    },
-  })
-
-  return response.data.usage_list
-}
-
 async function getReagentUsageByDate(
   reagentId: number,
   startTime: string,
   endTime: string,
 ): Promise<ReagentUsageList> {
-  const response = await service.get(`/api/reagent/usage/list`, {
+  const response = await service.get(`/api/reagent/usage/range`, {
     params: {
       reagent_id: reagentId,
       start_time: startTime,
       end_time: endTime,
     },
   })
-  return response.data.usage_list
+  return response.data.usage_range
 }
 
 async function getEventUseTimes(reagentId: number) {
@@ -57,7 +46,6 @@ async function getEventUseTimes(reagentId: number) {
 
 export {
   addReagentUsage,
-  getReagentUsage,
   getReagentUsageByDate,
   getEventUseTimes,
   type ReagentUsage,
