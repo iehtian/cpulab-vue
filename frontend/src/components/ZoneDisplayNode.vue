@@ -1,5 +1,9 @@
 <template>
-  <van-tabs v-model:active="active">
+  <van-tabs
+    :active="active"
+    @click-tab="onClickTab"
+    sticky
+  >
     <van-tab
       v-for="zone in zones"
       :key="zone.id"
@@ -32,8 +36,9 @@ const emit = defineEmits<{
   selected: [payload: { depth: number; index: number }]
 }>()
 
-const active = computed({
-  get: () => props.path[0] ?? 0,
-  set: (v) => emit('selected', { depth: props.depth, index: v }),
-})
+const active = computed(() => props.path[0] ?? 0) // 只读
+
+const onClickTab = ({ name }: { name: string | number }) => {
+  emit('selected', { depth: props.depth, index: Number(name) })
+}
 </script>
