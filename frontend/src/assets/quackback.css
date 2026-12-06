@@ -1,0 +1,16 @@
+/* Quackback 反馈悬浮球：缩小尺寸并上移，避开底部 van-tabbar（高约 50px）。
+   启动器是 SDK 动态插入 body 的按钮，样式全部内联（48px、bottom:24px），
+   只能用带 !important 的作者样式覆盖；选择器匹配其 aria-label
+   （"Open feedback widget" / "Close feedback widget"）。 */
+button[aria-label$='feedback widget'] {
+  width: 40px !important;
+  height: 40px !important;
+  bottom: 72px !important;
+}
+
+/* 内部图标（SDK 内联 28px SVG 及其包裹层）同步缩小 */
+button[aria-label$='feedback widget'] > div,
+button[aria-label$='feedback widget'] svg {
+  width: 22px !important;
+  height: 22px !important;
+}

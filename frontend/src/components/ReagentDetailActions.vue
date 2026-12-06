@@ -18,6 +18,21 @@
         {{ reagent?.need2restock ? '完成补货' : '需要补货' }}
       </van-button>
       <van-button
+        v-if="
+          reagent?.category === ReagentCategory.HAZARDOUS ||
+          reagent?.category === ReagentCategory.CHROMATOGRAPHY
+        "
+        type="primary"
+        @click=""
+        >移除已用完
+      </van-button>
+      <van-button
+        v-if="reagent?.category === ReagentCategory.CHROMATOGRAPHY"
+        type="primary"
+        @click=""
+        >增加新入库
+      </van-button>
+      <van-button
         type="primary"
         @click="openUsageList"
         >使用记录
@@ -200,14 +215,14 @@ const requestRestock = async (reagentId: number, need2restock: boolean) => {
 
 function exportUsageList() {
   if (!props.reagent) return
-    outputReagentUsageToExcel(
-      props.reagent.id,
-      startTimeText.value,
-      endTimeText.value,
-      REAGENT_UNITS.at(props.reagent.unit ?? 0) ?? 'ml',
-      props.reagent.category,
-      props.reagent.name,
-    )
+  outputReagentUsageToExcel(
+    props.reagent.id,
+    startTimeText.value,
+    endTimeText.value,
+    REAGENT_UNITS.at(props.reagent.unit ?? 0) ?? 'ml',
+    props.reagent.category,
+    props.reagent.name,
+  )
 }
 
 const showDeleteDialog = ref(false)

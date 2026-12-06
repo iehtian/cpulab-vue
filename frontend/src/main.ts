@@ -1,6 +1,8 @@
 import './assets/main.css'
 import './assets/vantbottombutton.css'
+import './assets/quackback.css'
 import { permission } from './directive/permission.ts'
+import { applyLauncherVisibility } from './utils/quackback.ts'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
@@ -26,5 +28,8 @@ app.use(ElementPlus, {
 app.use(Vant)
 app.use(router)
 app.directive('permission', permission)
+
+// 恢复反馈悬浮球的上次显隐状态（命令入队，SDK 加载后在 init 之后回放）
+applyLauncherVisibility()
 
 app.mount('#app')

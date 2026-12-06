@@ -15,6 +15,19 @@
           is-link
           @click="goOldVersion"
         />
+        <van-cell
+          title="反馈平台"
+          is-link
+          @click="goFeedbackPlatform"
+        />
+        <van-cell
+          center
+          title="显示反馈悬浮球"
+        >
+          <template #right-icon>
+            <van-switch v-model="launcherVisible" />
+          </template>
+        </van-cell>
       </van-cell-group>
       <div class="btn-zone">
         <van-button
@@ -84,11 +97,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { showFailToast, showSuccessToast } from 'vant'
 import { useUserStore } from '@/stores/user.ts'
+import { isLauncherHidden, setLauncherHidden } from '@/utils/quackback.ts'
 
 const userStore = useUserStore()
+
+// 反馈悬浮球显隐开关（持久化到 localStorage，并通知 Quackback SDK）
+const launcherVisible = ref(!isLauncherHidden())
+watch(launcherVisible, (visible) => setLauncherHidden(!visible))
 
 const isRegister = ref(false)
 const username = ref('')
@@ -108,6 +126,10 @@ function toggleMode() {
 
 const goOldVersion = () => {
   window.location.href = 'https://old.cpulab.cn/'
+}
+
+const goFeedbackPlatform = () => {
+  window.open('https://feedback.cpulab.cn', '_blank')
 }
 
 async function onSubmit() {
