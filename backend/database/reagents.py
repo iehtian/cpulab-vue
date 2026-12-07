@@ -1,6 +1,7 @@
 from database.pgsql_config import (
     REAGENT_TABLE,
     REAGENT_USAGE_TABLE,
+    SPACE_TABLE,
     ZONE_TABLE,
     dynamic_sql,
     get_connection,
@@ -284,9 +285,17 @@ def get_all_reagents():
                 JOIN zone_chain c ON c.parent_id = z.id
             ),
             zone_sites AS (
-                SELECT start_zone, array_agg(name ORDER BY lvl DESC) AS sites
-                FROM zone_chain
-                GROUP BY start_zone
+                SELECT c.start_zone,
+                    CASE
+                        WHEN sp.name IS NULL THEN array_agg(c.name ORDER BY c.lvl DESC)
+                        ELSE array_prepend(
+                            sp.name, array_agg(c.name ORDER BY c.lvl DESC)
+                        )
+                    END AS sites
+                FROM zone_chain c
+                LEFT JOIN {ZONE_TABLE} z ON z.id = c.start_zone
+                LEFT JOIN {SPACE_TABLE} sp ON sp.id = z.space_id
+                GROUP BY c.start_zone, sp.name
             )
             SELECT r.id, r.zone_id, r.name, r.CAS_number,r.unit, r.category, r.capacity,
                 r.bottle_count, r.need2restock,
