@@ -3,7 +3,7 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
-import database as db_api
+import database as db
 from log_config import logger
 from utils.helpers import fail
 
@@ -12,7 +12,7 @@ bp = Blueprint("spaces", __name__)
 
 @bp.route("/space/add", methods=["POST"])
 @jwt_required()
-def add_space_api():
+def add_space():
     """添加或更新空间信息"""
     try:
         data = request.get_json()
@@ -21,7 +21,7 @@ def add_space_api():
         if not name:
             return fail("请填写空间名称")
 
-        db_api.add_space(name)
+        db.add_space(name)
         logger.info("空间信息已添加| 名称: {}", name)
         return jsonify({"message": "空间添加成功"})
 
@@ -32,7 +32,7 @@ def add_space_api():
 
 @bp.route("/space/update/<int:space_id>", methods=["PUT"])
 @jwt_required()
-def update_space_name_api(space_id):
+def update_space_name(space_id):
     """更新空间名称"""
     try:
         data = request.get_json()
@@ -41,7 +41,7 @@ def update_space_name_api(space_id):
         if not new_name:
             return fail("请填写新的空间名称")
 
-        db_api.update_space_name(space_id, new_name)
+        db.update_space_name(space_id, new_name)
         logger.info("空间名称已更新 | ID: {}, 新名称: {}", space_id, new_name)
         return jsonify({"message": "空间名称已更新"})
 
@@ -52,10 +52,10 @@ def update_space_name_api(space_id):
 
 @bp.route("/space/delete/<int:space_id>", methods=["DELETE"])
 @jwt_required()
-def delete_space_api(space_id):
+def delete_space_by_id(space_id):
     """根据空间 ID 删除空间信息"""
     try:
-        db_api.delete_space_by_id(space_id)
+        db.delete_space_by_id(space_id)
         logger.info("空间信息已删除 | ID: {}", space_id)
         return jsonify({"message": "空间已删除"})
 
@@ -65,10 +65,10 @@ def delete_space_api(space_id):
 
 
 @bp.route("/space/all", methods=["GET"])
-def get_all_spaces_api():
+def get_all_spaces():
     """获取所有空间信息"""
     try:
-        spaces = db_api.get_all_spaces()
+        spaces = db.get_all_spaces()
         logger.debug("查询所有空间信息 | 共 {} 条", len(spaces))
         return jsonify({"spaces": spaces})
 

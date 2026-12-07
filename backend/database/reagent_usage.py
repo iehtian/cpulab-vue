@@ -175,7 +175,7 @@ def get_reagent_usage_range(reagent_id, start_time, end_time):
     return {"total": total, "records": records}
 
 
-def get_EVENT_USE_times(reagent_id):
+def get_event_use_times(reagent_id):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(
             dynamic_sql(f"""

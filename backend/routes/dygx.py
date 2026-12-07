@@ -3,21 +3,15 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
-from dygx import (
-    dygx_book,
-    dygx_delete,
-    dygx_fetch_with_state,
-    dygx_modify,
-    dygx_run_with_login,
-)
 from log_config import logger
+from services import dygx
 from utils.helpers import fail
 
 bp = Blueprint("dygx", __name__)
 
 
 @bp.route("/dygx_fetch", methods=["POST"])
-def dygx_fetch_api():
+def fetch():
     """使用已有 storage_state 一次性刷新登录态并抓取 LIMS 预约情况（date 可选）。"""
     try:
         data = request.get_json()
@@ -26,7 +20,7 @@ def dygx_fetch_api():
             return fail("登录状态缺失，请重新登录")
 
         date = data.get("date")
-        result, error = dygx_fetch_with_state(storage_state, date)
+        result, error = dygx.fetch_with_state(storage_state, date)
         if error == "expired":
             return fail("登录已过期，请重新登录", 401)
         if error:
@@ -39,7 +33,7 @@ def dygx_fetch_api():
 
 @bp.route("/dygx_book", methods=["POST"])
 @jwt_required()
-def dygx_book_api():
+def book():
     """向 LIMS 提交一条预约"""
     try:
         data = request.get_json()
@@ -53,7 +47,7 @@ def dygx_book_api():
         if date is None or start_row is None or half_hours is None:
             return fail("缺少预约参数，请重新选择时段")
 
-        result, error = dygx_book(
+        result, error = dygx.book(
             storage_state,
             date,
             int(start_row),
@@ -72,7 +66,7 @@ def dygx_book_api():
 
 @bp.route("/dygx_modify", methods=["POST"])
 @jwt_required()
-def dygx_modify_api():
+def modify():
     """修改一条 LIMS 预约的起止时间。"""
     try:
         data = request.get_json()
@@ -88,7 +82,7 @@ def dygx_modify_api():
         if None in (date, start_row, half_hours, new_start_row, new_half_hours):
             return fail("缺少预约参数，请重新选择时段")
 
-        result, error = dygx_modify(
+        result, error = dygx.modify(
             storage_state,
             date,
             int(start_row),
@@ -108,7 +102,7 @@ def dygx_modify_api():
 
 @bp.route("/dygx_delete", methods=["POST"])
 @jwt_required()
-def dygx_delete_api():
+def delete():
     """删除一条 LIMS 预约。"""
     try:
         data = request.get_json()
@@ -122,7 +116,7 @@ def dygx_delete_api():
         if date is None or start_row is None or half_hours is None:
             return fail("缺少预约参数，请重新选择时段")
 
-        result, error = dygx_delete(storage_state, date, int(start_row), int(half_hours))
+        result, error = dygx.delete(storage_state, date, int(start_row), int(half_hours))
         if error == "expired":
             return fail("登录已过期，请重新登录", 401)
         if error:
@@ -134,7 +128,7 @@ def dygx_delete_api():
 
 
 @bp.route("/dygx_run/login", methods=["POST"])
-def dygx_run_login_api():
+def run_login():
     """CAS SSO 登录后执行预约（需要用户名密码）"""
     try:
         data = request.get_json()
@@ -143,7 +137,7 @@ def dygx_run_login_api():
         if not username or not password:
             return fail("请输入账号和密码")
 
-        response = dygx_run_with_login(username, password)
+        response = dygx.run_with_login(username, password)
         if not response.ok:
             return fail(response.error)
         return jsonify(response.storage_state), 200

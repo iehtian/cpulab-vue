@@ -91,9 +91,9 @@ app = create_app()
 
 
 if __name__ == "__main__":
-    import database as db_api
+    import database as db
 
-    if db_api.initialize_database():
+    if db.initialize_database():
         logger.info("数据库初始化完成（users/bookings/date_plans），系统已准备好运行")
     else:
         logger.error("数据库初始化失败，请检查错误日志")

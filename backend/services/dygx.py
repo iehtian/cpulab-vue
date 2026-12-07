@@ -1,10 +1,12 @@
+"""大型仪器共享平台（LIMS）Playwright 客户端：CAS 登录、抓取、提交/修改/删除预约。"""
+
 from dataclasses import dataclass
 from pathlib import Path
 
 from playwright.sync_api import FloatRect, Locator, Page, StorageState, sync_playwright
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
-# --- 配置 ---
+# --- 配置 ---（路径锚定 backend 根目录，与模块移动前保持一致）
 TARGET_URL = "https://dygx1.cpu.edu.cn/lims/!equipments/equipment/index.386.reserv"
 SSO_LOGIN_URL = (
     "https://id.cpu.edu.cn/sso/login"
@@ -12,10 +14,11 @@ SSO_LOGIN_URL = (
     "%3Ffrom%3Dcpu%26redirect%3Dhttps%253A%252F%252Fdygx1.cpu.edu.cn"
     "%252Flims%252F%2521people%252Fcpu%252Flogin"
 )
-STORAGE_STATE_FILE = Path(__file__).parent / "playwright_state.json"
-OUTPUT_FILE = Path(__file__).parent / "output_origin.html"
-OUTPUT_CLICKED_FILE = Path(__file__).parent / "output_clicked.html"
-OUTPUT_SCREENSHOT = Path(__file__).parent / "output_clicked.png"
+_BACKEND_DIR = Path(__file__).resolve().parent.parent
+STORAGE_STATE_FILE = _BACKEND_DIR / "playwright_state.json"
+OUTPUT_FILE = _BACKEND_DIR / "output_origin.html"
+OUTPUT_CLICKED_FILE = _BACKEND_DIR / "output_clicked.html"
+OUTPUT_SCREENSHOT = _BACKEND_DIR / "output_clicked.png"
 
 TIMEOUT = 30_000  # 网络空闲等待超时（毫秒）
 CLICK_TIMEOUT = 15_000  # 点击后等待弹窗超时（毫秒）
@@ -378,7 +381,7 @@ def _do_booking(page) -> tuple[str, DygxRunResponse | None]:
     return html, None
 
 
-def dygx_run_with_login(username: str, password: str) -> DygxRunResponse:
+def run_with_login(username: str, password: str) -> DygxRunResponse:
     """
     使用用户名密码登录后执行预约操作。
     返回包含 storage_state 的 DygxRunResponse，供后续调用复用登录态。
@@ -459,7 +462,7 @@ def _delete_local_state() -> None:
         print(f"[WARN] 删除 storage_state 失败: {e}")
 
 
-def dygx_fetch_with_state(
+def fetch_with_state(
     storage_state: StorageState, date: str | None = None
 ) -> tuple[dict | None, str | None]:
     """
@@ -597,7 +600,7 @@ def _drag_select(
     )
 
 
-def dygx_book(
+def book(
     storage_state: StorageState,
     date: str,
     start_row: int,
@@ -830,7 +833,7 @@ def _set_datetime_range(
     )
 
 
-def dygx_modify(
+def modify(
     storage_state: StorageState,
     date: str,
     start_row: int,
@@ -884,7 +887,7 @@ def dygx_modify(
             browser.close()
 
 
-def dygx_delete(
+def delete(
     storage_state: StorageState,
     date: str,
     start_row: int,

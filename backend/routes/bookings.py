@@ -5,7 +5,7 @@ from datetime import datetime
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
-import database as db_api
+import database as db
 from log_config import logger
 from utils.helpers import fail
 
@@ -14,7 +14,7 @@ bp = Blueprint("bookings", __name__)
 
 @bp.route("/info_save", methods=["POST"])
 @jwt_required()
-def create_bookings():
+def save_bookings():
     """保存预约信息"""
     try:
         current_user_name = get_jwt_identity()
@@ -49,7 +49,7 @@ def create_bookings():
             slot_ids,
         )
 
-        existing_bookings = db_api.get_bookings_by_date(instrument, date)
+        existing_bookings = db.get_bookings_by_date(instrument, date)
         if existing_bookings:
             booked_times = [slot["time_slot_id"] for slot in existing_bookings]
             for slot in slot_ids:
@@ -65,7 +65,7 @@ def create_bookings():
 
         successful_slots = []
         for slot in slot_ids:
-            db_api.upsert_booking(current_user_name, instrument, date, slot)
+            db.upsert_booking(current_user_name, instrument, date, slot)
             successful_slots.append(slot)
 
         logger.info(
@@ -121,7 +121,7 @@ def cancel_booking():
             slots,
         )
 
-        existing_bookings = db_api.get_bookings_by_date(instrument, date)
+        existing_bookings = db.get_bookings_by_date(instrument, date)
         if not existing_bookings:
             logger.warning(
                 "用户 [%s] 取消预约失败 - 指定日期 %s 无预约记录",
@@ -141,7 +141,7 @@ def cancel_booking():
                 )
                 return fail(f"时段 {slot} 当前没有预约，无需取消", 404)
 
-        deleted_count = db_api.delete_bookings_by_slots(instrument, date, slots)
+        deleted_count = db.delete_bookings_by_slots(instrument, date, slots)
 
         logger.info(
             "用户 [%s] 取消预约成功 | 仪器: %s | 日期: %s | 时间段: %s | 共取消 %d 个",
@@ -175,7 +175,7 @@ def get_bookings():
 
     logger.debug("查询预约信息 | 仪器: {} | 日期: {}", instrument, date)
 
-    existing_bookings = db_api.get_bookings_by_date(instrument, date)
+    existing_bookings = db.get_bookings_by_date(instrument, date)
     if not existing_bookings:
         return jsonify({"booking": ""}), 200
 
@@ -208,12 +208,12 @@ def get_user_bookings():
             return fail("请指定日期和设备")
 
         current_user_name = get_jwt_identity()
-        user = db_api.search_user_by_name(current_user_name)
+        user = db.search_user_by_name(current_user_name)
         if not user:
             logger.warning("查询个人预约失败 - 用户 [{}] 不存在", current_user_name)
             return fail("用户不存在", 404)
 
-        user_bookings = db_api.get_bookings_by_user_and_date(user["id"], date)
+        user_bookings = db.get_bookings_by_user_and_date(user["id"], date)
         slot_ids = [slot["time_slot_id"] for slot in user_bookings]
 
         logger.debug(
@@ -258,7 +258,7 @@ def get_booking_users_by_range():
         return fail("查询范围不能超过一年")
 
     try:
-        users = db_api.get_booking_users_by_range(instrument, start, end)
+        users = db.get_booking_users_by_range(instrument, start, end)
         logger.debug(
             "查询预约用户 | 仪器: %s | 范围: %s~%s | 共 %d 人",
             instrument,

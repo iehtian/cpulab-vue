@@ -9,7 +9,7 @@ import jwt as pyjwt  # PyJWT 是 flask-jwt-extended 的依赖，已装好
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import get_jwt_identity, jwt_required
 
-import database as db_api
+import database as db
 from config import Config
 from database.redis_client import r  # 复用现有的 redis 客户端
 from log_config import logger
@@ -25,7 +25,7 @@ def authorize():
     redirect_uri = request.args.get("redirect_uri")
     state = request.args.get("state", "")
 
-    client = db_api.get_client(client_id)
+    client = db.get_client(client_id)
     if not client:
         return fail("未知的应用", 400)
     if not redirect_uri or redirect_uri not in client["redirect_uris"]:
@@ -53,7 +53,7 @@ def authorize():
 @bp.route("/oauth/client-info", methods=["GET"])
 def client_info():
     """公开端点：授权确认页需要显示应用名称（不泄露 secret）"""
-    client = db_api.get_client(request.args.get("client_id"))
+    client = db.get_client(request.args.get("client_id"))
     if not client:
         return fail("未知的应用", 404)
     return jsonify({"client_name": client["client_name"]})
@@ -76,7 +76,7 @@ def token():
         return fail("不支持的 grant_type", 400)
 
     # 1. 校验应用身份
-    client = db_api.get_client(client_id)
+    client = db.get_client(client_id)
     if (
         not client
         or not client_secret
@@ -142,7 +142,7 @@ def userinfo():
         logger.warning("userinfo 查询失败 - token 校验失败: {}", e)
         return fail("访问令牌无效或已过期", 401)
 
-    user = db_api.search_user_by_name(payload.get("sub", ""))
+    user = db.search_user_by_name(payload.get("sub", ""))
     if not user:
         return fail("用户不存在", 404)
 

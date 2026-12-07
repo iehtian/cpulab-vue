@@ -186,7 +186,7 @@ def delete_reagent_by_id(reagent_id):
         )
 
 
-def get_need2restock_reagents():
+def get_needs_restock_reagents():
     """获取所有需要补货的试剂信息"""
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(

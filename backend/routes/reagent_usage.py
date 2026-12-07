@@ -5,7 +5,7 @@ from flask_jwt_extended import jwt_required
 from openpyxl import Workbook
 from openpyxl.utils import get_column_letter
 
-import database as db_api
+import database as db
 from constants.event_type import EVENT_SET, EVENT_TEXT
 from log_config import logger
 from utils.helpers import fail
@@ -15,7 +15,7 @@ bp = Blueprint("reagent_usage", __name__)
 
 @bp.route("/reagent/usage/add", methods=["POST"])
 @jwt_required()
-def add_reagent_usage_api():
+def add_reagent_usage():
     """添加试剂使用记录"""
     try:
         data = request.get_json()
@@ -26,7 +26,7 @@ def add_reagent_usage_api():
         if not reagent_id or not user_id:
             return fail("缺少试剂或用户信息，请刷新后重试")
 
-        db_api.add_reagent_usage(reagent_id, user_id, amount=amount)
+        db.add_reagent_usage(reagent_id, user_id, amount=amount)
         logger.info(
             f"Reagent usage record added for reagent_id={reagent_id}, "
             f"user_id={user_id}, amount={amount}."
@@ -42,7 +42,7 @@ def add_reagent_usage_api():
 
 @bp.route("/reagent/usage/remove_bottle", methods=["POST"])
 @jwt_required()
-def remove_empty_bottle_api():
+def remove_empty_bottle():
     """移除已用完的1瓶，瓶数减1"""
     try:
         data = request.get_json()
@@ -52,7 +52,7 @@ def remove_empty_bottle_api():
         if not reagent_id or not user_id:
             return fail("缺少试剂或用户信息，请刷新后重试")
 
-        db_api.remove_empty_bottle(reagent_id, user_id)
+        db.remove_empty_bottle(reagent_id, user_id)
         logger.info(f"Empty bottle removed for reagent_id={reagent_id}, user_id={user_id}.")
         return jsonify({"message": "已移除一瓶用完的试剂"})
     except ValueError as e:
@@ -65,7 +65,7 @@ def remove_empty_bottle_api():
 
 @bp.route("/reagent/usage/add_bottle", methods=["POST"])
 @jwt_required()
-def add_new_bottle_api():
+def add_new_bottle():
     """新增1瓶，瓶数与余量各增加一瓶"""
     try:
         data = request.get_json()
@@ -75,7 +75,7 @@ def add_new_bottle_api():
         if not reagent_id or not user_id:
             return fail("缺少试剂或用户信息，请刷新后重试")
 
-        db_api.add_new_bottle(reagent_id, user_id)
+        db.add_new_bottle(reagent_id, user_id)
         logger.info(f"New bottle added for reagent_id={reagent_id}, user_id={user_id}.")
         return jsonify({"message": "已新增一瓶试剂"})
     except ValueError as e:
@@ -87,7 +87,7 @@ def add_new_bottle_api():
 
 
 @bp.route("/reagent/usage/range", methods=["GET"])
-def get_reagent_usage_range_api():
+def get_reagent_usage_range():
     """获取指定时间范围内的试剂使用记录"""
     try:
         reagent_id = request.args.get("reagent_id", type=int)
@@ -96,7 +96,7 @@ def get_reagent_usage_range_api():
         if not reagent_id or not start_time or not end_time:
             return fail("缺少必要参数，请刷新后重试")
 
-        usage_range = db_api.get_reagent_usage_range(reagent_id, start_time, end_time)
+        usage_range = db.get_reagent_usage_range(reagent_id, start_time, end_time)
         logger.info(f"Retrieved reagent usage range for reagent_id={reagent_id}.")
         return jsonify({"usage_range": usage_range})
     except Exception as e:  # noqa: BLE001
@@ -105,13 +105,13 @@ def get_reagent_usage_range_api():
 
 
 @bp.route("/reagent/usage/EVENT_USE", methods=["GET"])
-def get_EVENT_USE_times_api():
+def get_event_use_times():
     """获取试剂使用记录列表"""
     try:
         reagent_id = request.args.get("reagent_id", type=int)
         if not reagent_id:
             return fail("缺少试剂信息，请刷新后重试")
-        times = db_api.get_EVENT_USE_times(reagent_id)
+        times = db.get_event_use_times(reagent_id)
         logger.info(f"Retrieved EVENT_USE times for reagent_id={reagent_id}.")
         return jsonify({"times": times})
     except Exception as e:  # noqa: BLE001
@@ -129,7 +129,7 @@ def output_reagent_usage():
     reagent_type = data.get("reagent_type", 1)  # 默认为1，表示普通试剂
     if not reagent_id or not start_time or not end_time:
         return fail("缺少必要参数，请刷新后重试")
-    usage_range = db_api.get_reagent_usage_range(reagent_id, start_time, end_time)
+    usage_range = db.get_reagent_usage_range(reagent_id, start_time, end_time)
     recards = usage_range.get("records", [])
     wb = Workbook()
     ws = wb.active

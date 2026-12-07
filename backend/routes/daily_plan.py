@@ -3,7 +3,7 @@
 from flask import Blueprint, jsonify, request
 from flask_jwt_extended import jwt_required
 
-import database as db_api
+import database as db
 from config import SKIP_NAMES
 from log_config import logger
 from utils.helpers import fail
@@ -28,7 +28,7 @@ def update_daily_plan():
         for field in ("plan", "status", "remark"):
             value = data.get(field)
             if value is not None and value != "":
-                db_api.upsert_plan_field(user_name, date, field, value)
+                db.upsert_plan_field(user_name, date, field, value)
                 updated.append(field)
 
         if not updated:
@@ -56,7 +56,7 @@ def get_all_daily_plans():
         if not date:
             return fail("请指定日期")
 
-        res = db_api.get_daily_plans_by_date(date, SKIP_NAMES)
+        res = db.get_daily_plans_by_date(date, SKIP_NAMES)
 
         logger.debug("查询所有用户每日计划 | 日期: {} | 共 {} 条", date, len(res))
         return jsonify({"data": res})

@@ -11,9 +11,9 @@ from flask_jwt_extended import (
     jwt_required,
 )
 
-import database as db_api
-import verify_code
+import database as db
 from log_config import logger
+from services import verification
 from utils.helpers import (
     fail,
     hash_password,
@@ -46,13 +46,13 @@ def register():
         )
         return fail("请填写完整：姓名、密码、邮箱、手机号")
 
-    if db_api.search_user_by_name(user_name):
+    if db.search_user_by_name(user_name):
         logger.warning("注册失败 - 用户名 [{}] 已存在", user_name)
         return fail("该姓名已被注册，请更换")
 
     user_color = random_color()
     hashed_password = hash_password(password)
-    db_api.upsert_user(user_name, hashed_password, user_color, email, phone)
+    db.upsert_user(user_name, hashed_password, user_color, email, phone)
 
     access_token = create_access_token(identity=user_name, additional_claims={"color": user_color})
     logger.info("新用户注册成功 | 用户名: [{}]", user_name)
@@ -70,7 +70,7 @@ def check_auth():
     """检查登录状态"""
     try:
         current_user_name = get_jwt_identity()
-        user = db_api.search_user_by_name(current_user_name)
+        user = db.search_user_by_name(current_user_name)
         if not user:
             logger.warning("认证检查失败 - 用户 [{}] 不存在", current_user_name)
             return (
@@ -95,7 +95,7 @@ def widget_sso():
         logger.error("未配置 QUACKBACK_SIGNING_SECRET，无法签发反馈组件 ssoToken")
         return fail("反馈组件未配置", 500)
 
-    user = db_api.search_user_by_name(get_jwt_identity())
+    user = db.search_user_by_name(get_jwt_identity())
     if not user or not user.get("id") or not user.get("email"):
         return fail("无法生成反馈组件身份信息", 401)
 
@@ -124,7 +124,7 @@ def login():
         logger.warning("登录失败 - 请求缺少用户名或密码")
         return jsonify({"message": "姓名和密码不能为空"}), 400
 
-    user = db_api.search_user_by_name(user_name)
+    user = db.search_user_by_name(user_name)
     if not user:
         logger.warning("登录失败 - 用户名 [{}] 不存在", user_name)
         return jsonify({"message": "姓名或密码错误"}), 401
@@ -160,7 +160,7 @@ def refresh():
     """刷新 JWT Token"""
     try:
         current_user_name = get_jwt_identity()
-        user = db_api.search_user_by_name(current_user_name)
+        user = db.search_user_by_name(current_user_name)
         if not user:
             logger.warning("Token 刷新失败 - 用户 [{}] 不存在", current_user_name)
             return jsonify({"message": "用户不存在，请重新登录"}), 401
@@ -185,7 +185,7 @@ def update_profile():
         current_user_name = get_jwt_identity()
         data = request.get_json()
 
-        user = db_api.search_user_by_name(current_user_name)
+        user = db.search_user_by_name(current_user_name)
         if not user:
             logger.warning("更新信息失败 - 用户 [{}] 不存在", current_user_name)
             return fail("用户不存在", 404)
@@ -197,7 +197,7 @@ def update_profile():
 
         if not verification_code:
             return fail("请输入验证码")
-        if not verify_code.verify_reset_code(current_user_name, verification_code):
+        if not verification.verify_reset_code(current_user_name, verification_code):
             logger.warning(
                 "更新信息失败 - 用户 [%s] 提供的验证码无效或已过期",
                 current_user_name,
@@ -206,7 +206,7 @@ def update_profile():
 
         hashed_password = hash_password(new_password) if new_password else user.get("password")
 
-        db_api.upsert_user(
+        db.upsert_user(
             current_user_name,
             hashed_password,
             user.get("color", None),
@@ -245,7 +245,7 @@ def send_reset_code():
         if not user_name:
             return fail("请输入姓名")
 
-        user = db_api.search_user_by_name(user_name)
+        user = db.search_user_by_name(user_name)
         if not user:
             logger.warning("发送验证码失败 - 用户 [{}] 不存在", user_name)
             return fail("该用户不存在", 404)
@@ -255,7 +255,7 @@ def send_reset_code():
             if not phone:
                 logger.warning("发送验证码失败 - 用户 [{}] 未绑定手机号", user_name)
                 return fail("该用户未绑定手机号")
-            verify_code.send_reset(user_name=user_name, phone=phone)
+            verification.send_reset(user_name=user_name, phone=phone)
             logger.info("向用户 [{}] 手机发送重置验证码成功", user_name)
 
         elif method == "email":
@@ -263,7 +263,7 @@ def send_reset_code():
             if not email:
                 logger.warning("发送验证码失败 - 用户 [{}] 未绑定邮箱", user_name)
                 return fail("该用户未绑定邮箱")
-            verify_code.send_reset(user_name=user_name, email=email)
+            verification.send_reset(user_name=user_name, email=email)
             logger.info("向用户 [{}] 邮箱发送重置验证码成功", user_name)
 
         else:
@@ -293,19 +293,19 @@ def reset_password():
         if not new_password or len(new_password) < 6:
             return fail("新密码长度不能少于 6 位")
 
-        user = db_api.search_user_by_name(user_name)
+        user = db.search_user_by_name(user_name)
         if not user:
             logger.warning("重置密码失败 - 用户 [{}] 不存在", user_name)
             return fail("该用户不存在", 404)
 
-        if not verify_code.verify_reset_code(user_name, verification_code):
+        if not verification.verify_reset_code(user_name, verification_code):
             logger.warning(
                 "重置密码失败 - 用户 [{}] 提供的验证码无效或已过期",
                 user_name,
             )
             return fail("验证码错误或已过期，请重新获取")
 
-        db_api.upsert_user(
+        db.upsert_user(
             user_name,
             hash_password(new_password),
             user.get("color"),
