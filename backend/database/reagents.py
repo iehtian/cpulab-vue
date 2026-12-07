@@ -26,7 +26,8 @@ def create_reagent_table():
                 capacity NUMERIC CHECK (capacity > 0),
                 bottle_count INTEGER CHECK (bottle_count > 0),
                 need2restock BOOLEAN DEFAULT FALSE,
-                created_at TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours'),
+                created_at TIMESTAMP
+                    DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours'),
                 UNIQUE (zone_id, name),
                 -- 容量和瓶数仅允许出现在色谱级试剂和危化品上
                 CHECK (category = 4 OR category = 2 OR (capacity IS NULL AND bottle_count IS NULL))
@@ -94,7 +95,8 @@ def upsert_reagent(
         # 记录创建者
         cur.execute(
             dynamic_sql(f"""
-            INSERT INTO {REAGENT_USAGE_TABLE} (reagent_id, user_id, event_type, amount, remaining_after)
+            INSERT INTO {REAGENT_USAGE_TABLE}
+                (reagent_id, user_id, event_type, amount, remaining_after)
             VALUES (%s, %s, %s, %s, %s)
             """),
             (reagent_id, user_id, EVENT_SET, 0, total_capacity),

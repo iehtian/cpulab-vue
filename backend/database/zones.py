@@ -15,19 +15,16 @@ def create_zone_table():
                 id SERIAL PRIMARY KEY,
                 parent_id INTEGER REFERENCES {ZONE_TABLE}(id) ON DELETE CASCADE,
                 space_id INTEGER REFERENCES {SPACE_TABLE}(id) ON DELETE CASCADE,
-                sort_order  INTEGER,
+                sort_order INTEGER,
                 name TEXT NOT NULL,
-                created_at TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours'),
+                created_at TIMESTAMP
+                    DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours'),
                 UNIQUE NULLS NOT DISTINCT (parent_id, space_id, name)
 
             )
             """)
         )
-        cur.execute(
-            dynamic_sql(
-                f"COMMENT ON COLUMN {ZONE_TABLE}.sort_order  IS '区域内排序序号'"
-            )
-        )
+        cur.execute(dynamic_sql(f"COMMENT ON COLUMN {ZONE_TABLE}.sort_order IS '区域内排序序号'"))
     logger.info(f"Table '{ZONE_TABLE}' ensured.")
 
 
@@ -37,7 +34,8 @@ def add_zone(parent_id, space_id, name):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(
             dynamic_sql(f"""
-            SELECT sort_order  FROM {ZONE_TABLE} WHERE parent_id IS NOT DISTINCT FROM %s AND space_id = %s
+            SELECT sort_order FROM {ZONE_TABLE}
+            WHERE parent_id IS NOT DISTINCT FROM %s AND space_id = %s
             """),
             (parent_id, space_id),
         )

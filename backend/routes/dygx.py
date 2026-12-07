@@ -122,9 +122,7 @@ def dygx_delete_api():
         if date is None or start_row is None or half_hours is None:
             return fail("缺少预约参数，请重新选择时段")
 
-        result, error = dygx_delete(
-            storage_state, date, int(start_row), int(half_hours)
-        )
+        result, error = dygx_delete(storage_state, date, int(start_row), int(half_hours))
         if error == "expired":
             return fail("登录已过期，请重新登录", 401)
         if error:

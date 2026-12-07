@@ -140,7 +140,4 @@ def get_duty_roster(instrument_id, last_days, week_start):
             (instrument_id, last_days, week_start, week_start, instrument_id),
         )
         result = cur.fetchall()
-        return [
-            {"userName": row[0], "joinDate": row[1], "lastServed": row[2]}
-            for row in result
-        ]
+        return [{"userName": row[0], "joinDate": row[1], "lastServed": row[2]} for row in result]

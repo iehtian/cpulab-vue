@@ -33,17 +33,20 @@ def create_booking_table():
         # 创建索引优化查询
         cur.execute(
             dynamic_sql(
-                f"CREATE INDEX IF NOT EXISTS idx_{BOOKING_TABLE}_user_id ON {BOOKING_TABLE}(user_id)"
+                f"CREATE INDEX IF NOT EXISTS idx_{BOOKING_TABLE}_user_id "
+                f"ON {BOOKING_TABLE}(user_id)"
             )
         )
         cur.execute(
             dynamic_sql(
-                f"CREATE INDEX IF NOT EXISTS idx_{BOOKING_TABLE}_date ON {BOOKING_TABLE}(booking_date)"
+                f"CREATE INDEX IF NOT EXISTS idx_{BOOKING_TABLE}_date "
+                f"ON {BOOKING_TABLE}(booking_date)"
             )
         )
         cur.execute(
             dynamic_sql(
-                f"CREATE INDEX IF NOT EXISTS idx_{BOOKING_TABLE}_instrument_date ON {BOOKING_TABLE}(instrument_id, booking_date)"
+                f"CREATE INDEX IF NOT EXISTS idx_{BOOKING_TABLE}_instrument_date "
+                f"ON {BOOKING_TABLE}(instrument_id, booking_date)"
             )
         )
     logger.info(f"Table '{BOOKING_TABLE}' ensured.")
@@ -76,9 +79,7 @@ def upsert_booking(user_name, instrument_id, booking_date, time_slot_id):
         user_id = result[0]
 
         # 插入预约
-        cur.execute(
-            dynamic_sql(insert_sql), (user_id, instrument_id, booking_date, time_slot_id)
-        )
+        cur.execute(dynamic_sql(insert_sql), (user_id, instrument_id, booking_date, time_slot_id))
         booking_id = cur.fetchone()[0]
     logger.info(
         f"Created booking id={booking_id} -> "
@@ -108,7 +109,7 @@ def _row_to_booking(row):
 def get_bookings_by_date(instrument_id, booking_date):
     """查询某仪器某日期的所有预约（关联用户信息）"""
     sql = f"""
-        SELECT b.id, b.user_id, b.instrument_id, b.booking_date, 
+        SELECT b.id, b.user_id, b.instrument_id, b.booking_date,
                b.time_slot_id,
                u.user_name, u.color
         FROM {BOOKING_TABLE} b
@@ -180,9 +181,7 @@ def delete_bookings_by_dates(instrument_id, date_list):
     sql = f"DELETE FROM {BOOKING_TABLE} WHERE instrument_id = %s AND booking_date = ANY(%s)"
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(dynamic_sql(sql), (instrument_id, date_list))
-    logger.info(
-        f"Deleted bookings for instrument_id={instrument_id} on dates={date_list}"
-    )
+    logger.info(f"Deleted bookings for instrument_id={instrument_id} on dates={date_list}")
 
 
 def delete_bookings_by_slots(instrument_id, date, slots):
@@ -232,7 +231,8 @@ def create_daily_plan_table():
         # 优化按用户+日期查询，并保证同一用户同一天只有一条记录
         cur.execute(
             dynamic_sql(
-                f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{PLANS_TABLE}_user_date ON {PLANS_TABLE}(user_id, date)"
+                f"CREATE UNIQUE INDEX IF NOT EXISTS idx_{PLANS_TABLE}_user_date "
+                f"ON {PLANS_TABLE}(user_id, date)"
             )
         )
     logger.info(f"Table '{PLANS_TABLE}' ensured.")
@@ -250,9 +250,7 @@ def get_daily_plan(user_name: str, date: str) -> list[tuple]:
         cur.execute(dynamic_sql(sql), (user_name, date))
         results = cur.fetchall()
 
-    logger.debug(
-        "查询每日计划 | user_name=%s, date=%s, count=%d", user_name, date, len(results)
-    )
+    logger.debug("查询每日计划 | user_name=%s, date=%s, count=%d", user_name, date, len(results))
     return results
 
 
@@ -338,9 +336,7 @@ def upsert_plan_field(user_name: str, date: str, field: str, value) -> None:
         else:
             cur.execute(dynamic_sql(insert_sql), (user_id, date, value))
 
-    logger.info(
-        "每日计划更新成功 | user_name=%s, date=%s, field=%s", user_name, date, field
-    )
+    logger.info("每日计划更新成功 | user_name=%s, date=%s, field=%s", user_name, date, field)
 
 
 def delete_user_daily_plans(user_name: str) -> None:

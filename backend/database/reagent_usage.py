@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from constants.event_type import EVENT_ADD, EVENT_REMOVE, EVENT_SET, EVENT_USE
 from database.pgsql_config import (
     REAGENT_TABLE,
@@ -20,7 +22,8 @@ def create_reagent_usage_table():
                 event_type SMALLINT NOT NULL, -- 1=取用, 2=设置总量, 3=移除已用完, 4=增加新入库
                 amount NUMERIC, -- 取用量或修改总量
                 remaining_after NUMERIC, -- 余量
-                usage_time TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours'),
+                usage_time TIMESTAMP
+                    DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours'),
                 UNIQUE (reagent_id, user_id, usage_time)
             )
             """)
@@ -46,7 +49,8 @@ def open_reagent(reagent_id, user_id):
 
         cur.execute(
             dynamic_sql(f"""
-            INSERT INTO {REAGENT_USAGE_TABLE} (reagent_id, user_id, event_type, amount, remaining_after)
+            INSERT INTO {REAGENT_USAGE_TABLE}
+                (reagent_id, user_id, event_type, amount, remaining_after)
             VALUES (%s, %s, %s, %s, %s)
             """),
             (reagent_id, user_id, EVENT_SET, 0, capacity),
@@ -78,14 +82,11 @@ def add_reagent_usage(reagent_id, user_id, amount=None):
             (reagent_id,),
         )
         last_record = cur.fetchone()
-        from decimal import Decimal
 
         if amount is not None:
             amount = Decimal(str(amount))
             last_remainder = last_record[0] if last_record else None
-            new_remainder = (
-                last_remainder - amount if last_remainder is not None else None
-            )
+            new_remainder = last_remainder - amount if last_remainder is not None else None
         else:
             new_remainder = None
         if new_remainder is not None and new_remainder < 0:
@@ -93,7 +94,8 @@ def add_reagent_usage(reagent_id, user_id, amount=None):
 
         cur.execute(
             dynamic_sql(f"""
-            INSERT INTO {REAGENT_USAGE_TABLE} (reagent_id, user_id, event_type, amount, remaining_after)
+            INSERT INTO {REAGENT_USAGE_TABLE}
+                (reagent_id, user_id, event_type, amount, remaining_after)
             VALUES (%s, %s, %s, %s, %s)
             ON CONFLICT (reagent_id, user_id, usage_time) DO NOTHING
             """),
@@ -105,9 +107,7 @@ def add_reagent_usage(reagent_id, user_id, amount=None):
                 new_remainder,
             ),
         )
-    logger.info(
-        f"Reagent usage record upserted for reagent_id={reagent_id}, user_id={user_id}."
-    )
+    logger.info(f"Reagent usage record upserted for reagent_id={reagent_id}, user_id={user_id}.")
 
 
 def get_reagent_usage(reagent_id):
@@ -151,7 +151,9 @@ def get_reagent_usage_range(reagent_id, start_time, end_time):
                    COUNT(*) OVER () AS total   -- 窗口函数顺带算出总数
             FROM {REAGENT_USAGE_TABLE} r
             LEFT JOIN {USER_TABLE} u ON u.id = r.user_id
-            WHERE r.reagent_id = %s AND r.usage_time >= %s AND r.usage_time <= (%s::date + INTERVAL '1 day')
+            WHERE r.reagent_id = %s
+              AND r.usage_time >= %s
+              AND r.usage_time <= (%s::date + INTERVAL '1 day')
             ORDER BY r.usage_time DESC, r.id DESC
             """),
             (reagent_id, start_time, end_time),
@@ -177,7 +179,8 @@ def get_EVENT_USE_times(reagent_id):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(
             dynamic_sql(f"""
-            SELECT COUNT(*) FROM {REAGENT_USAGE_TABLE} WHERE reagent_id = %s AND event_type = {EVENT_USE}
+            SELECT COUNT(*) FROM {REAGENT_USAGE_TABLE}
+            WHERE reagent_id = %s AND event_type = {EVENT_USE}
             """),
             (reagent_id,),
         )
@@ -212,7 +215,8 @@ def remove_reagent_usage(reagent_id, user_id):
 
         cur.execute(
             dynamic_sql(f"""
-            INSERT INTO {REAGENT_USAGE_TABLE} (reagent_id, user_id, event_type, amount, remaining_after)
+            INSERT INTO {REAGENT_USAGE_TABLE}
+                (reagent_id, user_id, event_type, amount, remaining_after)
             VALUES (%s, %s, %s, %s, %s)
             ON CONFLICT (reagent_id, user_id, usage_time) DO NOTHING
             """),
@@ -224,9 +228,7 @@ def remove_reagent_usage(reagent_id, user_id):
                 last_remainder,
             ),
         )
-    logger.info(
-        f"Reagent removal record upserted for reagent_id={reagent_id}, user_id={user_id}."
-    )
+    logger.info(f"Reagent removal record upserted for reagent_id={reagent_id}, user_id={user_id}.")
 
 
 def remove_empty_bottle(reagent_id, user_id):
@@ -283,9 +285,7 @@ def remove_empty_bottle(reagent_id, user_id):
             """),
             (reagent_id, user_id, EVENT_REMOVE, 0, last_remainder),
         )
-    logger.info(
-        f"Empty bottle removed for reagent_id={reagent_id}, user_id={user_id}."
-    )
+    logger.info(f"Empty bottle removed for reagent_id={reagent_id}, user_id={user_id}.")
 
 
 def add_new_bottle(reagent_id, user_id):
@@ -336,6 +336,4 @@ def add_new_bottle(reagent_id, user_id):
             """),
             (reagent_id, user_id, EVENT_ADD, capacity, new_remainder),
         )
-    logger.info(
-        f"New bottle added for reagent_id={reagent_id}, user_id={user_id}."
-    )
+    logger.info(f"New bottle added for reagent_id={reagent_id}, user_id={user_id}.")

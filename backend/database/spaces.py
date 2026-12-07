@@ -23,7 +23,8 @@ def create_space_table():
             CREATE TABLE IF NOT EXISTS {SPACE_TABLE} (
                 id SERIAL PRIMARY KEY,
                 name TEXT NOT NULL UNIQUE,
-                created_at TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours')
+                created_at TIMESTAMP
+                    DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours')
             )
             """)
         )

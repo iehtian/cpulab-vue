@@ -26,5 +26,9 @@ name = "tsinghua"
 url = "https://pypi.tuna.tsinghua.edu.cn/simple/"
 default = true
 
+[tool.ruff]
+# 与前端 .prettierrc.json 的 printWidth 保持一致
+line-length = 100
+
 [tool.ruff.lint]
 select = ["I", "E", "F", "W"]

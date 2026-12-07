@@ -54,9 +54,7 @@ def register():
     hashed_password = hash_password(password)
     db_api.upsert_user(user_name, hashed_password, user_color, email, phone)
 
-    access_token = create_access_token(
-        identity=user_name, additional_claims={"color": user_color}
-    )
+    access_token = create_access_token(identity=user_name, additional_claims={"color": user_color})
     logger.info("新用户注册成功 | 用户名: [{}]", user_name)
     return jsonify(
         {
@@ -81,9 +79,7 @@ def check_auth():
             )
 
         logger.debug("用户 [{}] 认证检查通过", current_user_name)
-        return jsonify(
-            {"logged_in": True, "user_name": user["user_name"], "user_id": user["id"]}
-        )
+        return jsonify({"logged_in": True, "user_name": user["user_name"], "user_id": user["id"]})
 
     except Exception as e:  # noqa: BLE001
         logger.exception("认证检查时发生异常: {}", e)
@@ -208,9 +204,7 @@ def update_profile():
             )
             return fail("验证码错误或已过期，请重新获取")
 
-        hashed_password = (
-            hash_password(new_password) if new_password else user.get("password")
-        )
+        hashed_password = hash_password(new_password) if new_password else user.get("password")
 
         db_api.upsert_user(
             current_user_name,

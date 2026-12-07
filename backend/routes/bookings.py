@@ -110,9 +110,7 @@ def cancel_booking():
             return fail("请选择日期和时段")
 
         if not isinstance(slots, list) or len(slots) == 0:
-            logger.warning(
-                "用户 [%s] 取消预约失败 - slots 格式错误: %s", current_user_name, slots
-            )
+            logger.warning("用户 [%s] 取消预约失败 - slots 格式错误: %s", current_user_name, slots)
             return fail("请至少选择一个时段")
 
         logger.info(

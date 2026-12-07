@@ -28,7 +28,8 @@ def add_reagent_usage_api():
 
         db_api.add_reagent_usage(reagent_id, user_id, amount=amount)
         logger.info(
-            f"Reagent usage record added for reagent_id={reagent_id}, user_id={user_id}, amount={amount}."
+            f"Reagent usage record added for reagent_id={reagent_id}, "
+            f"user_id={user_id}, amount={amount}."
         )
         return jsonify({"message": "使用记录已添加"})
     except ValueError as e:
@@ -52,9 +53,7 @@ def remove_empty_bottle_api():
             return fail("缺少试剂或用户信息，请刷新后重试")
 
         db_api.remove_empty_bottle(reagent_id, user_id)
-        logger.info(
-            f"Empty bottle removed for reagent_id={reagent_id}, user_id={user_id}."
-        )
+        logger.info(f"Empty bottle removed for reagent_id={reagent_id}, user_id={user_id}.")
         return jsonify({"message": "已移除一瓶用完的试剂"})
     except ValueError as e:
         logger.warning(f"移除已用完的整瓶失败: {e}")
@@ -77,9 +76,7 @@ def add_new_bottle_api():
             return fail("缺少试剂或用户信息，请刷新后重试")
 
         db_api.add_new_bottle(reagent_id, user_id)
-        logger.info(
-            f"New bottle added for reagent_id={reagent_id}, user_id={user_id}."
-        )
+        logger.info(f"New bottle added for reagent_id={reagent_id}, user_id={user_id}.")
         return jsonify({"message": "已新增一瓶试剂"})
     except ValueError as e:
         logger.warning(f"新增整瓶失败: {e}")

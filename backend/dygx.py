@@ -1,10 +1,8 @@
-import time
 from dataclasses import dataclass
 from pathlib import Path
 
-from playwright.sync_api import FloatRect, Locator, Page, sync_playwright
+from playwright.sync_api import FloatRect, Locator, Page, StorageState, sync_playwright
 from playwright.sync_api import TimeoutError as PlaywrightTimeout
-from requests.utils import dict_to_sequence
 
 # --- 配置 ---
 TARGET_URL = "https://dygx1.cpu.edu.cn/lims/!equipments/equipment/index.386.reserv"
@@ -176,10 +174,6 @@ def _sso_login(page) -> bool:
     return True
 
 
-from flask import jsonify
-from playwright.sync_api import StorageState
-
-
 @dataclass
 class DygxRunResponse:
     ok: bool = True
@@ -200,9 +194,9 @@ BLOCK_COLOR_MAP = {
 # 编辑弹窗中「删除」按钮的候选 selector（真实 DOM 需实测确认，按序尝试第一个命中者）。
 DELETE_BUTTON_SELECTORS = (
     'input[name="delete"]',
-    'input.button_delete',
+    "input.button_delete",
     'a[name="delete"]',
-    'button.button_delete',
+    "button.button_delete",
 )
 
 
@@ -408,7 +402,7 @@ def dygx_run_with_login(username: str, password: str) -> DygxRunResponse:
 
             # 持久化 storage_state
             status = context.storage_state()
-            print(f"[INFO] storage_state 已获取")
+            print("[INFO] storage_state 已获取")
 
             # --- 核心预约操作 ---
             _html, err_resp = _do_booking(page)
@@ -668,9 +662,7 @@ def dygx_book(
             # 关键：bounding_box 不负责把元素滚进视口。目标格可能在视口下方
             # （如 row25 → y≈1107 > 视口高 1080），导致坐标/鼠标事件全部落空。
             # 必须先显式滚到视口中心，再取坐标。
-            start_cell.evaluate(
-                "el => el.scrollIntoView({ block: 'center', behavior: 'instant' })"
-            )
+            start_cell.evaluate("el => el.scrollIntoView({ block: 'center', behavior: 'instant' })")
             page.wait_for_timeout(300)
 
             sbox = start_cell.bounding_box()
@@ -728,12 +720,10 @@ def dygx_book(
                 "description": description or "",
                 "count": str(count or "1"),
                 "project": (
-                    {"value": project_pick[0], "text": project_pick[1]}
-                    if project_pick else None
+                    {"value": project_pick[0], "text": project_pick[1]} if project_pick else None
                 ),
                 "fund_card_no": (
-                    {"value": fund_pick[0], "text": fund_pick[1]}
-                    if fund_pick else None
+                    {"value": fund_pick[0], "text": fund_pick[1]} if fund_pick else None
                 ),
             }, None
         except Exception as e:

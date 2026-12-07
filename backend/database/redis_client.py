@@ -230,6 +230,4 @@ if __name__ == "__main__":
     data = search_all_users()
     print(f"{data}")
     for key, user in data:
-        print(
-            f"user {user['user_name']} password {user['password']} color {user['color']}"
-        )
+        print(f"user {user['user_name']} password {user['password']} color {user['color']}")

@@ -21,9 +21,7 @@ def update_daily_plan():
         date = data.get("date")
 
         if not user_name or not date:
-            logger.warning(
-                "更新每日计划失败 - 缺少字段: user_name=%s, date=%s", user_name, date
-            )
+            logger.warning("更新每日计划失败 - 缺少字段: user_name=%s, date=%s", user_name, date)
             return fail("缺少用户或日期信息，请刷新后重试")
 
         updated = []

@@ -27,7 +27,8 @@ def create_user_table():
                 color TEXT NOT NULL,
                 email TEXT CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{{2,}}$'),
                 phone TEXT CHECK (phone ~* '^1[3-9]\d{{9}}$'),
-                created_at TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours')
+                created_at TIMESTAMP
+                    DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours')
             )
             """)
         )
@@ -114,7 +115,5 @@ def search_user_by_name(user_name):
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute(dynamic_sql(sql), (user_name,))
         row = cur.fetchone()
-        logger.debug(
-            f"search_user_by_name('{user_name}') returned {'1 row' if row else '0 rows'}"
-        )
+        logger.debug(f"search_user_by_name('{user_name}') returned {'1 row' if row else '0 rows'}")
     return _row_to_user(row) if row else None
