@@ -10,11 +10,13 @@ from .oauth import create_client, create_oauth_client_table, get_client
 from .pgsql_client import initialize_database
 from .pgsql_config import get_connection
 from .reagent_usage import (
+    add_new_bottle,
     add_reagent_usage,
     get_EVENT_USE_times,
     get_reagent_usage,
     get_reagent_usage_range,
     open_reagent,
+    remove_empty_bottle,
 )
 from .reagents import (
     delete_reagent_by_id,
@@ -46,6 +48,7 @@ from .zones import add_zone, delete_zone_by_id, get_zones_by_space
 __version__ = "2.0.0"
 
 __all__ = [
+    "add_new_bottle",
     "add_reagent_usage",
     "add_space",
     "add_zone",
@@ -73,6 +76,7 @@ __all__ = [
     "initialize_database",
     "open_reagent",
     "reagent_has_usage",
+    "remove_empty_bottle",
     "search_user_by_name",
     "set_needs_restock",
     "upsert_booking",

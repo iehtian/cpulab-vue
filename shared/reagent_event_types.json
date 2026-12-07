@@ -1,0 +1,12 @@
+[
+  { "code": 1, "name": "EVENT_USE", "text": "使用", "tag": "primary", "note": "取用" },
+  {
+    "code": 2,
+    "name": "EVENT_SET",
+    "text": "设置",
+    "tag": "warning",
+    "note": "设置总量,如创建新瓶或补货"
+  },
+  { "code": 3, "name": "EVENT_REMOVE", "text": "移除空瓶", "tag": "danger", "note": "移除已用完" },
+  { "code": 4, "name": "EVENT_ADD", "text": "添加新瓶", "tag": "success", "note": "增加新入库" }
+]

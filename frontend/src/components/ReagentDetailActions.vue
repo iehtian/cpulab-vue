@@ -23,13 +23,16 @@
           reagent?.category === ReagentCategory.CHROMATOGRAPHY
         "
         type="primary"
-        @click=""
+        @click="onRemoveEmptyBottle"
         >移除已用完
       </van-button>
       <van-button
-        v-if="reagent?.category === ReagentCategory.CHROMATOGRAPHY"
+        v-if="
+          reagent?.category === ReagentCategory.HAZARDOUS ||
+          reagent?.category === ReagentCategory.CHROMATOGRAPHY
+        "
         type="primary"
-        @click=""
+        @click="onAddNewBottle"
         >增加新入库
       </van-button>
       <van-button
@@ -130,7 +133,7 @@
               ? item.remaining_after + (REAGENT_UNITS.at(reagent?.unit ?? 0) ?? 'ml')
               : '—'
           }}</span>
-          <span v-if="showAmountCols">{{ item.event_type === 'EVENT_USE' ? '使用' : '设置' }}</span>
+          <span v-if="showAmountCols">{{ EventTypeMap[item.event_type]?.text }}</span>
         </div>
       </div>
     </div>
@@ -144,8 +147,9 @@ import ReagentUsePopup from '@/components/ReagentUsePopup.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
 import { deleteReagentById, markReagentNeed2Restock } from '@/api/reagent'
 import type { Reagent } from '@/api/reagent'
-import { addReagentUsage } from '@/api/reagentusage'
+import { addReagentUsage, addNewBottle, removeEmptyBottle } from '@/api/reagentusage'
 import { useUserStore } from '@/stores/user'
+import { showConfirmDialog } from 'vant'
 import { COUNT_BASED_CATEGORIES, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
 import {
   getReagentUsageByDate,
@@ -155,6 +159,7 @@ import {
   type ReagentUsageList,
 } from '@/api/reagentusage'
 import { dateStr } from '@/utils/date'
+import { EventTypeMap } from '@/constants/reagentUsage'
 const showUsageListPopup = ref(false)
 const defaultDateRange = ref<[Date, Date]>([
   new Date(new Date().setDate(new Date().getDate() - 7)), // 开始
@@ -223,6 +228,42 @@ function exportUsageList() {
     props.reagent.category,
     props.reagent.name,
   )
+}
+
+const onRemoveEmptyBottle = async () => {
+  try {
+    await showConfirmDialog({
+      title: '移除空瓶',
+      message: '确认移除该试剂的空瓶吗？',
+    })
+  } catch {
+    return // 取消
+  }
+  if (!props.reagent) return
+  try {
+    await removeEmptyBottle(props.reagent.id, userStore.userId ?? 0)
+    emit('refresh')
+  } catch (error) {
+    console.error('移除空瓶失败:', error)
+  }
+}
+
+const onAddNewBottle = async () => {
+  try {
+    await showConfirmDialog({
+      title: '增加新入库',
+      message: '确认新入库一瓶该试剂吗？',
+    })
+  } catch {
+    return // 取消
+  }
+  if (!props.reagent) return
+  try {
+    await addNewBottle(props.reagent.id, userStore.userId ?? 0)
+    emit('refresh')
+  } catch (error) {
+    console.error('增加新入库失败:', error)
+  }
 }
 
 const showDeleteDialog = ref(false)

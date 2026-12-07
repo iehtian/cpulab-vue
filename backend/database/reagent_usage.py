@@ -1,3 +1,4 @@
+from constants.event_type import EVENT_ADD, EVENT_REMOVE, EVENT_SET, EVENT_USE
 from database.pgsql_config import (
     REAGENT_TABLE,
     REAGENT_USAGE_TABLE,
@@ -6,10 +7,6 @@ from database.pgsql_config import (
     get_connection,
 )
 from log_config import logger
-
-# 使用记录的事件类型
-EVENT_USE = 1  # 取用
-EVENT_SET = 2  # 设置总量,如创建新瓶或补货
 
 
 def create_reagent_usage_table():
@@ -20,7 +17,7 @@ def create_reagent_usage_table():
                 id SERIAL PRIMARY KEY,
                 reagent_id INTEGER REFERENCES {REAGENT_TABLE}(id) ON DELETE CASCADE,
                 user_id INTEGER REFERENCES {USER_TABLE}(id) ON DELETE SET NULL,
-                event_type SMALLINT NOT NULL, -- 1=取用, 2=设置总量
+                event_type SMALLINT NOT NULL, -- 1=取用, 2=设置总量, 3=移除已用完, 4=增加新入库
                 amount NUMERIC, -- 取用量或修改总量
                 remaining_after NUMERIC, -- 余量
                 usage_time TIMESTAMP DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'UTC' + INTERVAL '8 hours'),
@@ -186,3 +183,159 @@ def get_EVENT_USE_times(reagent_id):
         )
         res = cur.fetchone()
     return res[0] if res else 0
+
+
+def remove_reagent_usage(reagent_id, user_id):
+    """插入试剂使用记录，表示移除已用完"""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT id,capacity,bottle_count FROM {REAGENT_TABLE} WHERE id = %s FOR UPDATE
+            """),
+            (reagent_id,),
+        )
+        result = cur.fetchone()
+        if result is None:
+            raise ValueError("该试剂不存在或已被删除")
+
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT remaining_after FROM {REAGENT_USAGE_TABLE}
+            WHERE reagent_id = %s
+            ORDER BY usage_time DESC
+            LIMIT 1
+            """),
+            (reagent_id,),
+        )
+        last_record = cur.fetchone()
+        last_remainder = last_record[0] if last_record else None
+
+        cur.execute(
+            dynamic_sql(f"""
+            INSERT INTO {REAGENT_USAGE_TABLE} (reagent_id, user_id, event_type, amount, remaining_after)
+            VALUES (%s, %s, %s, %s, %s)
+            ON CONFLICT (reagent_id, user_id, usage_time) DO NOTHING
+            """),
+            (
+                reagent_id,
+                user_id,
+                EVENT_REMOVE,
+                0,
+                last_remainder,
+            ),
+        )
+    logger.info(
+        f"Reagent removal record upserted for reagent_id={reagent_id}, user_id={user_id}."
+    )
+
+
+def remove_empty_bottle(reagent_id, user_id):
+    """移除已用完的1瓶：要求瓶数>1且已消耗量>1瓶，成功后 bottle_count 减 1"""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT id, capacity, bottle_count
+            FROM {REAGENT_TABLE} WHERE id = %s FOR UPDATE
+            """),
+            (reagent_id,),
+        )
+        result = cur.fetchone()
+        if result is None:
+            raise ValueError("该试剂不存在或已被删除")
+        capacity, bottle_count = result[1], result[2]
+        if capacity is None or bottle_count is None:
+            raise ValueError("该试剂未设置容量或瓶数，无法移除整瓶")
+        if bottle_count <= 1:
+            raise ValueError("瓶数必须大于 1 才能移除已用完的整瓶")
+
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT remaining_after FROM {REAGENT_USAGE_TABLE}
+            WHERE reagent_id = %s
+            ORDER BY usage_time DESC
+            LIMIT 1
+            """),
+            (reagent_id,),
+        )
+        last_record = cur.fetchone()
+        if last_record is None or last_record[0] is None:
+            raise ValueError("该试剂没有余量记录，无法移除整瓶")
+        last_remainder = last_record[0]
+
+        # 已消耗量 = 总容量 - 当前余量，必须大于 1 瓶
+        consumed = capacity * bottle_count - last_remainder
+        if consumed <= capacity:
+            raise ValueError("已消耗量不足 1 瓶，无法移除已用完的整瓶")
+
+        cur.execute(
+            dynamic_sql(f"""
+            UPDATE {REAGENT_TABLE} SET bottle_count = bottle_count - 1 WHERE id = %s
+            """),
+            (reagent_id,),
+        )
+        # 移除空瓶不改变余量，仅留审计记录
+        cur.execute(
+            dynamic_sql(f"""
+            INSERT INTO {REAGENT_USAGE_TABLE}
+                (reagent_id, user_id, event_type, amount, remaining_after)
+            VALUES (%s, %s, %s, %s, %s)
+            ON CONFLICT (reagent_id, user_id, usage_time) DO NOTHING
+            """),
+            (reagent_id, user_id, EVENT_REMOVE, 0, last_remainder),
+        )
+    logger.info(
+        f"Empty bottle removed for reagent_id={reagent_id}, user_id={user_id}."
+    )
+
+
+def add_new_bottle(reagent_id, user_id):
+    """新增1瓶：bottle_count 加 1，余量增加一瓶容量"""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT id, capacity, bottle_count
+            FROM {REAGENT_TABLE} WHERE id = %s FOR UPDATE
+            """),
+            (reagent_id,),
+        )
+        result = cur.fetchone()
+        if result is None:
+            raise ValueError("该试剂不存在或已被删除")
+        capacity = result[1]
+        if capacity is None:
+            raise ValueError("该试剂未设置容量，无法新增整瓶")
+
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT remaining_after FROM {REAGENT_USAGE_TABLE}
+            WHERE reagent_id = %s
+            ORDER BY usage_time DESC
+            LIMIT 1
+            """),
+            (reagent_id,),
+        )
+        last_record = cur.fetchone()
+        if last_record is None or last_record[0] is None:
+            raise ValueError("该试剂没有余量记录，无法新增整瓶")
+        new_remainder = last_record[0] + capacity
+
+        cur.execute(
+            dynamic_sql(f"""
+            UPDATE {REAGENT_TABLE}
+            SET bottle_count = COALESCE(bottle_count, 0) + 1
+            WHERE id = %s
+            """),
+            (reagent_id,),
+        )
+        cur.execute(
+            dynamic_sql(f"""
+            INSERT INTO {REAGENT_USAGE_TABLE}
+                (reagent_id, user_id, event_type, amount, remaining_after)
+            VALUES (%s, %s, %s, %s, %s)
+            ON CONFLICT (reagent_id, user_id, usage_time) DO NOTHING
+            """),
+            (reagent_id, user_id, EVENT_ADD, capacity, new_remainder),
+        )
+    logger.info(
+        f"New bottle added for reagent_id={reagent_id}, user_id={user_id}."
+    )

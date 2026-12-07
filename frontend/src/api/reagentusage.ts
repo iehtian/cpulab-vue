@@ -1,4 +1,5 @@
 import service from '@/utils/request'
+import { EventType } from '@/constants/reagentUsage'
 interface ReagentUsage {
   id: number
   reagent_id: number
@@ -6,7 +7,7 @@ interface ReagentUsage {
   amount?: number
   remaining_after?: number
   usage_time: string
-  event_type: 'EVENT_USE' | 'EVENT_SET'
+  event_type: EventType
 }
 interface ReagentUsageList {
   total: number
@@ -76,10 +77,26 @@ async function getEventUseTimes(reagentId: number) {
   return response.data.times
 }
 
+async function removeEmptyBottle(reagentId: number, userId: number): Promise<void> {
+  await service.post('/api/reagent/usage/remove_bottle', {
+    reagent_id: reagentId,
+    user_id: userId,
+  })
+}
+
+async function addNewBottle(reagentId: number, userId: number): Promise<void> {
+  await service.post('/api/reagent/usage/add_bottle', {
+    reagent_id: reagentId,
+    user_id: userId,
+  })
+}
+
 export {
   addReagentUsage,
   getReagentUsageByDate,
   outputReagentUsageToExcel,
+  removeEmptyBottle,
+  addNewBottle,
   getEventUseTimes,
   type ReagentUsage,
   type ReagentUsageList,

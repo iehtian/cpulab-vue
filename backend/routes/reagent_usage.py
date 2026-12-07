@@ -6,7 +6,7 @@ from openpyxl import Workbook
 from openpyxl.utils import get_column_letter
 
 import database as db_api
-from database.reagent_usage import EVENT_SET
+from constants.event_type import EVENT_SET, EVENT_TEXT
 from log_config import logger
 from utils.helpers import fail
 
@@ -37,6 +37,56 @@ def add_reagent_usage_api():
     except Exception as e:  # noqa: BLE001
         logger.exception(f"Error adding reagent usage record: {e}")
         return fail("添加使用记录失败", 500)
+
+
+@bp.route("/reagent/usage/remove_bottle", methods=["POST"])
+@jwt_required()
+def remove_empty_bottle_api():
+    """移除已用完的1瓶，瓶数减1"""
+    try:
+        data = request.get_json()
+        reagent_id = data.get("reagent_id")
+        user_id = data.get("user_id")
+
+        if not reagent_id or not user_id:
+            return fail("缺少试剂或用户信息，请刷新后重试")
+
+        db_api.remove_empty_bottle(reagent_id, user_id)
+        logger.info(
+            f"Empty bottle removed for reagent_id={reagent_id}, user_id={user_id}."
+        )
+        return jsonify({"message": "已移除一瓶用完的试剂"})
+    except ValueError as e:
+        logger.warning(f"移除已用完的整瓶失败: {e}")
+        return fail(str(e), 400)
+    except Exception as e:  # noqa: BLE001
+        logger.exception(f"Error removing empty bottle: {e}")
+        return fail("移除已用完的整瓶失败", 500)
+
+
+@bp.route("/reagent/usage/add_bottle", methods=["POST"])
+@jwt_required()
+def add_new_bottle_api():
+    """新增1瓶，瓶数与余量各增加一瓶"""
+    try:
+        data = request.get_json()
+        reagent_id = data.get("reagent_id")
+        user_id = data.get("user_id")
+
+        if not reagent_id or not user_id:
+            return fail("缺少试剂或用户信息，请刷新后重试")
+
+        db_api.add_new_bottle(reagent_id, user_id)
+        logger.info(
+            f"New bottle added for reagent_id={reagent_id}, user_id={user_id}."
+        )
+        return jsonify({"message": "已新增一瓶试剂"})
+    except ValueError as e:
+        logger.warning(f"新增整瓶失败: {e}")
+        return fail(str(e), 400)
+    except Exception as e:  # noqa: BLE001
+        logger.exception(f"Error adding new bottle: {e}")
+        return fail("新增整瓶失败", 500)
 
 
 @bp.route("/reagent/usage/range", methods=["GET"])
@@ -95,11 +145,6 @@ def output_reagent_usage():
     if reagent_type != 3:
         headers += [f"使用量({unit})", f"剩余量({unit})", "操作"]
 
-    events = {
-        1: "使用",
-        2: "补货",
-    }
-
     ws.append(headers)
     for record in recards:
         therecord = []
@@ -112,7 +157,7 @@ def output_reagent_usage():
             else:
                 therecord.append(record["amount"])
             therecord.append(record["remaining_after"])
-            therecord.append(events.get(record["event_type"], "未知"))
+            therecord.append(EVENT_TEXT.get(record["event_type"], "未知"))
         ws.append(therecord)
 
     col_widths = [14, 22, 14, 14, 10]  # 使用人 / 使用时间 / 使用量 / 剩余量 / 操作
