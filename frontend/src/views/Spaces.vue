@@ -24,7 +24,7 @@
     button-text="入库新物品"
     button-color="#1989fa"
     :loading="false"
-    @submit="showFormPopup = true"
+    @submit="openCreateForm"
   />
   <van-popup
     v-model:show="showFormPopup"
@@ -187,6 +187,8 @@ const fetchReagents = async () => {
 
 const showDetailPopup = ref(false)
 const currentReagentId = ref(-1)
+// null = 新增模式；number = 正在编辑的试剂 id
+const editingId = ref<number | null>(null)
 
 const currentReagent = computed(
   () => reagents.value.find((r) => r.id === currentReagentId.value) ?? undefined,
@@ -198,6 +200,11 @@ const openDetailById = (id: number) => {
 }
 
 const validatePositive = (val: string) => val !== '' && Number(val) > 0
+
+const openCreateForm = () => {
+  showFormPopup.value = true
+  editingId.value = null
+}
 
 // 校验全部通过后触发，values 是 van-form 按各 field 的 name 聚合出的对象
 const onSubmit = async (values: Record<string, string>) => {
@@ -216,6 +223,11 @@ const onSubmit = async (values: Record<string, string>) => {
     bottleCount: bottleCount ? Number(bottleCount) : null,
     unit: form.unit,
   }
+  // 编辑模式下允许同名（因为是同一条记录），新增模式下不允许同名
+  if (reagents.value.some((r) => r.name === payload.name && r.id !== editingId.value)) {
+    showToast('试剂名称重复，请检查后填写')
+    return
+  }
   await upsertReagent(payload, userStore.userId)
   await fetchReagents()
   // 提交后重置表单（form.category 回到 1 后 categoryText 自动跟随）
@@ -230,6 +242,7 @@ const onFailed = (errorInfo: { errors: { message?: string }[] }) => {
 const onReagentEdit = () => {
   const reagent = currentReagent.value
   if (!reagent) return
+  editingId.value = reagent.id
   form.name = reagent.name
   form.casNumber = reagent.casNumber
   form.category = reagent.category
