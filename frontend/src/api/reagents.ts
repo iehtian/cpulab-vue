@@ -41,17 +41,17 @@ export async function deleteReagentById(id: number): Promise<void> {
   await service.delete(`/api/reagent/delete/${id}`)
 }
 
-export async function markReagentNeed2Restock(id: number, need2restock: boolean): Promise<void> {
-  await service.post('/api/reagent/mark_need2restock', { id, need2restock })
+export async function markReagentNeedsRestock(id: number, needsRestock: boolean): Promise<void> {
+  await service.post('/api/reagent/mark_needs_restock', { id, needs_restock: needsRestock })
 }
 
-export async function getNeed2RestockReagents(): Promise<Reagent[]> {
-  const response = await service.get('/api/reagent/get_need2restock_reagents')
+export async function getNeedsRestockReagents(): Promise<Reagent[]> {
+  const response = await service.get('/api/reagent/get_needs_restock_reagents')
   return response.data.reagents || []
 }
 
 export async function getFrequentlyUsedReagents(userId: number): Promise<ReagentTimes[]> {
-  const response = await service.get(`/api/reagent/get_common_used_reagents/${userId}`)
+  const response = await service.get(`/api/reagent/get_frequently_used_reagents/${userId}`)
   return response.data.reagents || []
 }
 

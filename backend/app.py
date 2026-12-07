@@ -3,7 +3,7 @@
 import os
 from pathlib import Path
 
-from flask import Flask, request
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 
@@ -36,13 +36,14 @@ API_BLUEPRINTS = (
     auth,
     bookings,
     daily_plan,
+    duty_log,
     dygx,
+    misc,
     oauth,
+    reagent_usage,
+    reagents,
     spaces,
     zones,
-    reagents,
-    reagent_usage,
-    duty_log,
 )
 
 
@@ -81,8 +82,12 @@ def create_app():
 
     for module in API_BLUEPRINTS:
         app.register_blueprint(module.bp, url_prefix="/api")
-    # misc 包含 /hello_world 等非 /api 前缀路由，注册时不加前缀
-    app.register_blueprint(misc.bp)
+
+    @app.get("/healthz")
+    def healthz():
+        """健康检查接口"""
+        logger.info("健康检查接口被访问")
+        return jsonify({"status": "ok"})
 
     return app
 

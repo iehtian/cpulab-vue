@@ -84,14 +84,14 @@ def delete_reagent_by_id(reagent_id):
         return fail("删除试剂失败", 500)
 
 
-@bp.route("/reagent/mark_need2restock", methods=["POST"])
+@bp.route("/reagent/mark_needs_restock", methods=["POST"])
 @jwt_required()
 def mark_reagent_needs_restock():
     """标记试剂需要补货"""
     try:
         data = request.get_json()
         reagent_id = data.get("id")
-        needs_restock = data.get("need2restock")
+        needs_restock = data.get("needs_restock")
 
         if reagent_id is None or needs_restock is None:
             return fail("请提供试剂ID和补货状态")
@@ -110,7 +110,7 @@ def mark_reagent_needs_restock():
         return fail("更新试剂补货状态失败", 500)
 
 
-@bp.route("/reagent/get_need2restock_reagents", methods=["GET"])
+@bp.route("/reagent/get_needs_restock_reagents", methods=["GET"])
 def get_needs_restock_reagents():
     """获取所有需要补货的试剂"""
     try:
@@ -121,7 +121,7 @@ def get_needs_restock_reagents():
         return fail("获取需要补货的试剂信息失败", 500)
 
 
-@bp.route("/reagent/get_common_used_reagents/<int:user_id>", methods=["GET"])
+@bp.route("/reagent/get_frequently_used_reagents/<int:user_id>", methods=["GET"])
 def get_frequently_used_reagents(user_id):
     """获取用户常用的试剂（按使用次数降序）"""
     try:

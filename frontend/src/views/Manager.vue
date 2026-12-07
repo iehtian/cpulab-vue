@@ -19,7 +19,7 @@
 
       <van-grid-item
         text="需补货"
-        :badge="need2RestockReagentsLength"
+        :badge="needsRestockReagentsLength"
         to="/restock"
       >
         <template #icon> <PackagePlus /> </template>
@@ -119,7 +119,7 @@ import type { Space } from '@/api/spaces'
 import { addZone, getZonesBySpace, deleteZoneById } from '@/api/zones'
 import type { Zone } from '@/api/zones'
 import { FlaskConical, PackagePlus, Search } from '@lucide/vue'
-import { getNeed2RestockReagents } from '@/api/reagents'
+import { getNeedsRestockReagents } from '@/api/reagents'
 import { getReagentsByZone } from '@/api/reagents'
 import { showSuccessToast, showFailToast } from 'vant'
 
@@ -269,14 +269,14 @@ const confirmDelete = async () => {
 
 import type { Reagent } from '@/api/reagents'
 import { computed } from 'vue'
-const need2RestockReagents = ref<Reagent[]>([])
+const needsRestockReagents = ref<Reagent[]>([])
 
-const need2RestockReagentsLength = computed(() => need2RestockReagents.value.length)
+const needsRestockReagentsLength = computed(() => needsRestockReagents.value.length)
 
-const fetchNeed2RestockReagents = async () => {
+const fetchNeedsRestockReagents = async () => {
   try {
-    const reagents = await getNeed2RestockReagents()
-    need2RestockReagents.value = reagents
+    const reagents = await getNeedsRestockReagents()
+    needsRestockReagents.value = reagents
     console.log('需要补货的试剂:', reagents)
   } catch (err) {
     console.error('获取需要补货的试剂失败:', err)
@@ -296,7 +296,7 @@ const onDeleteZone = (zoneId: number) => {
 
 onMounted(() => {
   fetchSpaces()
-  fetchNeed2RestockReagents()
+  fetchNeedsRestockReagents()
 })
 </script>
 

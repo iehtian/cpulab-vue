@@ -5,7 +5,7 @@ export interface OAuthClient {
 }
 
 export async function getOAuthClientInfo(clientId: string): Promise<OAuthClient> {
-  const response = await service.get('/api/oauth/client-info', {
+  const response = await service.get('/api/oauth/client_info', {
     params: { client_id: clientId },
   })
   return { clientName: response.data.client_name }

@@ -50,7 +50,7 @@ def authorize():
     return jsonify({"redirect": f"{redirect_uri}{sep}{query}"})
 
 
-@bp.route("/oauth/client-info", methods=["GET"])
+@bp.route("/oauth/client_info", methods=["GET"])
 def client_info():
     """公开端点：授权确认页需要显示应用名称（不泄露 secret）"""
     client = db.get_client(request.args.get("client_id"))

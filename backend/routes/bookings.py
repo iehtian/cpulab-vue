@@ -12,7 +12,7 @@ from utils.helpers import fail
 bp = Blueprint("bookings", __name__)
 
 
-@bp.route("/info_save", methods=["POST"])
+@bp.route("/booking/save", methods=["POST"])
 @jwt_required()
 def save_bookings():
     """保存预约信息"""
@@ -88,7 +88,7 @@ def save_bookings():
         return fail("保存预约失败", 500)
 
 
-@bp.route("/cancel_booking", methods=["POST"])
+@bp.route("/booking/cancel", methods=["POST"])
 @jwt_required()
 def cancel_booking():
     """取消预约"""
@@ -163,7 +163,7 @@ def cancel_booking():
         return fail("取消预约失败", 500)
 
 
-@bp.route("/bookings", methods=["GET"])
+@bp.route("/booking/all", methods=["GET"])
 def get_bookings():
     """获取指定日期的预约信息"""
     instrument = request.args.get("instrument") or "CellRoom"
@@ -196,7 +196,7 @@ def get_bookings():
     return jsonify({"bookings": bookings_dict})
 
 
-@bp.route("/bookings_user", methods=["GET"])
+@bp.route("/booking/user", methods=["GET"])
 @jwt_required()
 def get_user_bookings():
     """获取当前用户在指定日期的预约"""
@@ -230,7 +230,7 @@ def get_user_bookings():
         return fail("获取个人预约信息失败", 500)
 
 
-@bp.route("/bookings/users", methods=["GET"])
+@bp.route("/booking/users", methods=["GET"])
 @jwt_required()
 def get_booking_users_by_range():
     """查询某仪器在日期范围内预约过的去重用户名与颜色。"""

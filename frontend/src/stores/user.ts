@@ -17,7 +17,7 @@ async function identifyWidget() {
   const token = localStorage.getItem('access_token')
   if (!token) return
   try {
-    const res = await fetch('/api/widget-sso', {
+    const res = await fetch('/api/widget_sso', {
       headers: { Authorization: `Bearer ${token}` },
     })
     if (!res.ok) return
@@ -40,7 +40,7 @@ export const useUserStore = defineStore('user', () => {
   async function checkAuth() {
     const token = localStorage.getItem('access_token')
     if (!token) return { logged_in: false }
-    const res = await service.get('/api/check-auth')
+    const res = await service.get('/api/check_auth')
 
     try {
       const data = res.data

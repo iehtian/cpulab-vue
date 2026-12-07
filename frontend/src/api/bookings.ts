@@ -9,7 +9,7 @@ export async function getBookings(
   instrument: string,
   date: string,
 ): Promise<Record<number, BookingInfo>> {
-  const response = await service.get('/api/bookings', { params: { instrument, date } })
+  const response = await service.get('/api/booking/all', { params: { instrument, date } })
   return response.data.bookings || {}
 }
 
@@ -35,7 +35,7 @@ export async function submitBookings(
     console.log('发送的数据:', targetData)
 
     // 使用 axios.post，第二个参数直接传对象
-    await service.post(`/api/info_save`, targetData)
+    await service.post('/api/booking/save', targetData)
   } catch (error) {
     return false
   }
@@ -58,7 +58,7 @@ export async function cancelBookings(
       date: thisDate,
       slots: slots,
     }
-    await service.post(`/api/cancel_booking`, targetData)
+    await service.post('/api/booking/cancel', targetData)
   } catch (error) {
     return false
   }

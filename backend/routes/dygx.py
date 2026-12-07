@@ -10,7 +10,7 @@ from utils.helpers import fail
 bp = Blueprint("dygx", __name__)
 
 
-@bp.route("/dygx_fetch", methods=["POST"])
+@bp.route("/dygx/fetch", methods=["POST"])
 def fetch():
     """使用已有 storage_state 一次性刷新登录态并抓取 LIMS 预约情况（date 可选）。"""
     try:
@@ -31,7 +31,7 @@ def fetch():
         return fail("获取 LIMS 预约信息失败", 500)
 
 
-@bp.route("/dygx_book", methods=["POST"])
+@bp.route("/dygx/book", methods=["POST"])
 @jwt_required()
 def book():
     """向 LIMS 提交一条预约"""
@@ -64,7 +64,7 @@ def book():
         return fail("提交 LIMS 预约失败", 500)
 
 
-@bp.route("/dygx_modify", methods=["POST"])
+@bp.route("/dygx/modify", methods=["POST"])
 @jwt_required()
 def modify():
     """修改一条 LIMS 预约的起止时间。"""
@@ -100,7 +100,7 @@ def modify():
         return fail("修改 LIMS 预约失败", 500)
 
 
-@bp.route("/dygx_delete", methods=["POST"])
+@bp.route("/dygx/delete", methods=["POST"])
 @jwt_required()
 def delete():
     """删除一条 LIMS 预约。"""
@@ -127,7 +127,7 @@ def delete():
         return fail("删除 LIMS 预约失败", 500)
 
 
-@bp.route("/dygx_run/login", methods=["POST"])
+@bp.route("/dygx/run_login", methods=["POST"])
 def run_login():
     """CAS SSO 登录后执行预约（需要用户名密码）"""
     try:

@@ -10,7 +10,7 @@
   <ReagentDetailActions
     v-model:show="showDetailPopup"
     :reagent="currentReagent"
-    @refresh="fetchNeed2RestockReagents"
+    @refresh="fetchNeedsRestockReagents"
   />
 </template>
 
@@ -18,14 +18,14 @@
 import { ref, onMounted, computed } from 'vue'
 import ReagentList from '@/components/ReagentList.vue'
 import ReagentDetailActions from '@/components/ReagentDetailActions.vue'
-import { getNeed2RestockReagents } from '@/api/reagents'
+import { getNeedsRestockReagents } from '@/api/reagents'
 import type { Reagent } from '@/api/reagents'
 
-const need2RestockReagents = ref<Reagent[]>([])
+const needsRestockReagents = ref<Reagent[]>([])
 
-const fetchNeed2RestockReagents = async () => {
+const fetchNeedsRestockReagents = async () => {
   try {
-    need2RestockReagents.value = await getNeed2RestockReagents()
+    needsRestockReagents.value = await getNeedsRestockReagents()
   } catch (err) {
     console.error('获取需要补货的试剂失败:', err)
   }
@@ -34,20 +34,20 @@ const fetchNeed2RestockReagents = async () => {
 const searchKeyword = ref('')
 const showReagents = computed(() => {
   if (!searchKeyword.value) {
-    return need2RestockReagents.value
+    return needsRestockReagents.value
   }
-  return need2RestockReagents.value.filter((reagent) => reagent.name.includes(searchKeyword.value))
+  return needsRestockReagents.value.filter((reagent) => reagent.name.includes(searchKeyword.value))
 })
 
 const showDetailPopup = ref(false)
 const currentReagentId = ref(-1)
 const currentReagent = computed(() =>
-  need2RestockReagents.value.find((r) => r.id === currentReagentId.value),
+  needsRestockReagents.value.find((r) => r.id === currentReagentId.value),
 )
 const openDetailById = (id: number) => {
   currentReagentId.value = id
   showDetailPopup.value = true
 }
 
-onMounted(fetchNeed2RestockReagents)
+onMounted(fetchNeedsRestockReagents)
 </script>

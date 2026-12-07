@@ -64,7 +64,7 @@ def register():
     )
 
 
-@bp.route("/check-auth", methods=["GET"])
+@bp.route("/check_auth", methods=["GET"])
 @jwt_required()
 def check_auth():
     """检查登录状态"""
@@ -86,7 +86,7 @@ def check_auth():
         return jsonify({"logged_in": False, "message": "登录状态无效，请重新登录"}), 401
 
 
-@bp.route("/widget-sso", methods=["GET"])
+@bp.route("/widget_sso", methods=["GET"])
 @jwt_required()
 def widget_sso():
     """为 Quackback 反馈组件签发短时效 ssoToken（复用本站登录态）"""

@@ -75,7 +75,7 @@ export async function outputReagentUsageToExcel(
 }
 
 export async function getEventUseTimes(reagentId: number) {
-  const response = await service.get('/api/reagent/usage/EVENT_USE', {
+  const response = await service.get('/api/reagent/usage/event_use_times', {
     params: {
       reagent_id: reagentId,
     },

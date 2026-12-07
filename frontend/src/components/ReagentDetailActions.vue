@@ -145,7 +145,7 @@ import { ref, computed, watch } from 'vue'
 import ReagentDetailPopup from '@/components/ReagentDetailPopup.vue'
 import ReagentUsePopup from '@/components/ReagentUsePopup.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
-import { deleteReagentById, markReagentNeed2Restock } from '@/api/reagents'
+import { deleteReagentById, markReagentNeedsRestock } from '@/api/reagents'
 import type { Reagent } from '@/api/reagents'
 import { addReagentUsage, addNewBottle, removeEmptyBottle } from '@/api/reagentUsage'
 import { useUserStore } from '@/stores/user'
@@ -210,7 +210,7 @@ const confirmUsage = async (usageInput: string) => {
 
 const requestRestock = async (reagentId: number, need2restock: boolean) => {
   try {
-    await markReagentNeed2Restock(reagentId, need2restock)
+    await markReagentNeedsRestock(reagentId, need2restock)
     emit('refresh')
     visible.value = false
   } catch (error) {

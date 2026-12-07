@@ -104,7 +104,7 @@ def get_reagent_usage_range():
         return fail("获取使用记录范围失败", 500)
 
 
-@bp.route("/reagent/usage/EVENT_USE", methods=["GET"])
+@bp.route("/reagent/usage/event_use_times", methods=["GET"])
 def get_event_use_times():
     """获取试剂使用记录列表"""
     try:
