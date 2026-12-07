@@ -18,8 +18,8 @@
 import { ref, onMounted, computed } from 'vue'
 import ReagentList from '@/components/ReagentList.vue'
 import ReagentDetailActions from '@/components/ReagentDetailActions.vue'
-import { getNeed2RestockReagents } from '@/api/reagent'
-import type { Reagent } from '@/api/reagent'
+import { getNeed2RestockReagents } from '@/api/reagents'
+import type { Reagent } from '@/api/reagents'
 
 const need2RestockReagents = ref<Reagent[]>([])
 

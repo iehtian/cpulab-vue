@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Reagent } from '@/api/reagent'
+import type { Reagent } from '@/api/reagents'
 import { ReagentCategory } from '@/constants/reagent'
 
 defineProps<{

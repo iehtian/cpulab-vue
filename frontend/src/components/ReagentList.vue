@@ -43,7 +43,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Reagent } from '@/api/reagent'
+import type { Reagent } from '@/api/reagents'
 import { CATEGORY_MAP, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
 
 defineProps<{ reagents: Reagent[] }>()

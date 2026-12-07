@@ -1,6 +1,7 @@
 import service from '@/utils/request'
 import { EventType } from '@/constants/reagentUsage'
-interface ReagentUsage {
+
+export interface ReagentUsage {
   id: number
   reagent_id: number
   user_name: string
@@ -9,11 +10,16 @@ interface ReagentUsage {
   usage_time: string
   event_type: EventType
 }
-interface ReagentUsageList {
+export interface ReagentUsageList {
   total: number
   records: ReagentUsage[]
 }
-async function addReagentUsage(reagentId: number, userId: number, amount?: number): Promise<void> {
+
+export async function addReagentUsage(
+  reagentId: number,
+  userId: number,
+  amount?: number,
+): Promise<void> {
   await service.post('/api/reagent/usage/add', {
     reagent_id: reagentId,
     user_id: userId,
@@ -21,12 +27,12 @@ async function addReagentUsage(reagentId: number, userId: number, amount?: numbe
   })
 }
 
-async function getReagentUsageByDate(
+export async function getReagentUsageByDate(
   reagentId: number,
   startTime: string,
   endTime: string,
 ): Promise<ReagentUsageList> {
-  const response = await service.get(`/api/reagent/usage/range`, {
+  const response = await service.get('/api/reagent/usage/range', {
     params: {
       reagent_id: reagentId,
       start_time: startTime,
@@ -36,7 +42,7 @@ async function getReagentUsageByDate(
   return response.data.usage_range
 }
 
-async function outputReagentUsageToExcel(
+export async function outputReagentUsageToExcel(
   reagentId: number,
   startTime: string,
   endTime: string,
@@ -45,7 +51,7 @@ async function outputReagentUsageToExcel(
   reagentName: string,
 ): Promise<void> {
   const response = await service.post(
-    `/api/reagent/usage/output`,
+    '/api/reagent/usage/output',
     {
       reagent_id: reagentId,
       start_time: startTime,
@@ -68,8 +74,8 @@ async function outputReagentUsageToExcel(
   window.URL.revokeObjectURL(url)
 }
 
-async function getEventUseTimes(reagentId: number) {
-  const response = await service.get(`/api/reagent/usage/EVENT_USE`, {
+export async function getEventUseTimes(reagentId: number) {
+  const response = await service.get('/api/reagent/usage/EVENT_USE', {
     params: {
       reagent_id: reagentId,
     },
@@ -77,27 +83,16 @@ async function getEventUseTimes(reagentId: number) {
   return response.data.times
 }
 
-async function removeEmptyBottle(reagentId: number, userId: number): Promise<void> {
+export async function removeEmptyBottle(reagentId: number, userId: number): Promise<void> {
   await service.post('/api/reagent/usage/remove_bottle', {
     reagent_id: reagentId,
     user_id: userId,
   })
 }
 
-async function addNewBottle(reagentId: number, userId: number): Promise<void> {
+export async function addNewBottle(reagentId: number, userId: number): Promise<void> {
   await service.post('/api/reagent/usage/add_bottle', {
     reagent_id: reagentId,
     user_id: userId,
   })
-}
-
-export {
-  addReagentUsage,
-  getReagentUsageByDate,
-  outputReagentUsageToExcel,
-  removeEmptyBottle,
-  addNewBottle,
-  getEventUseTimes,
-  type ReagentUsage,
-  type ReagentUsageList,
 }

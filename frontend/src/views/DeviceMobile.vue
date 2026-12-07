@@ -125,14 +125,14 @@ import { useSlotTime } from '@/composables/useSlotTime'
 import { useReservation } from '@/composables/useReservation'
 import { getDeviceById } from '@/config/devices'
 import { useUserStore } from '@/stores/user'
-import { getDutyLog, getDutyRoster, type roster } from '@/api/duty'
+import { getDutyLog, getDutyRoster, type RosterMember } from '@/api/dutyLog'
 
 const userStore = useUserStore()
 const route = useRoute()
 const router = useRouter()
 const devicesInfo = computed(() => getDeviceById(deviceId.value))
 const duty = ref([])
-const dutyRoster = ref<roster[]>([])
+const dutyRoster = ref<RosterMember[]>([])
 const showDutyList = ref(false)
 
 async function fetchDuty() {

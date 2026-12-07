@@ -59,7 +59,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import service from '@/utils/request'
+import { authorizeOAuthClient, getOAuthClientInfo } from '@/api/oauth'
 import { useUserStore } from '@/stores/user'
 import LoginDialog from '@/components/LoginDialog.vue'
 
@@ -85,10 +85,8 @@ onMounted(async () => {
   }
 
   try {
-    const res = await service.get('/api/oauth/client-info', {
-      params: { client_id: clientId.value },
-    })
-    clientName.value = res.data.client_name
+    const client = await getOAuthClientInfo(clientId.value)
+    clientName.value = client.clientName
   } catch {
     errorMessage.value = '应用不存在或未注册'
     return
@@ -108,15 +106,12 @@ onMounted(async () => {
 const handleAgree = async () => {
   submitting.value = true
   try {
-    const res = await service.get('/api/oauth/authorize', {
-      params: {
-        client_id: clientId.value,
-        redirect_uri: redirectUri.value,
-        state: state.value,
-      },
+    const redirect = await authorizeOAuthClient({
+      clientId: clientId.value,
+      redirectUri: redirectUri.value,
+      state: state.value,
     })
-    // 后端不直接 302（避免 axios 跟随跨域重定向），由前端整页跳回第三方
-    window.location.href = res.data.redirect
+    window.location.href = redirect
   } catch {
     ElMessage.error('授权失败，请重试')
   } finally {

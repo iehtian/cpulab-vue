@@ -119,8 +119,8 @@ import type { Space } from '@/api/spaces'
 import { addZone, getZonesBySpace, deleteZoneById } from '@/api/zones'
 import type { Zone } from '@/api/zones'
 import { FlaskConical, PackagePlus, Search } from '@lucide/vue'
-import { getNeed2RestockReagents } from '@/api/reagent'
-import { getReagentsByZone } from '@/api/reagent'
+import { getNeed2RestockReagents } from '@/api/reagents'
+import { getReagentsByZone } from '@/api/reagents'
 import { showSuccessToast, showFailToast } from 'vant'
 
 interface DialogOptions {
@@ -267,7 +267,7 @@ const confirmDelete = async () => {
   }
 }
 
-import type { Reagent } from '@/api/reagent'
+import type { Reagent } from '@/api/reagents'
 import { computed } from 'vue'
 const need2RestockReagents = ref<Reagent[]>([])
 

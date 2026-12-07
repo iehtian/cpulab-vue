@@ -145,9 +145,9 @@ import { ref, computed, watch } from 'vue'
 import ReagentDetailPopup from '@/components/ReagentDetailPopup.vue'
 import ReagentUsePopup from '@/components/ReagentUsePopup.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
-import { deleteReagentById, markReagentNeed2Restock } from '@/api/reagent'
-import type { Reagent } from '@/api/reagent'
-import { addReagentUsage, addNewBottle, removeEmptyBottle } from '@/api/reagentusage'
+import { deleteReagentById, markReagentNeed2Restock } from '@/api/reagents'
+import type { Reagent } from '@/api/reagents'
+import { addReagentUsage, addNewBottle, removeEmptyBottle } from '@/api/reagentUsage'
 import { useUserStore } from '@/stores/user'
 import { showConfirmDialog } from 'vant'
 import { COUNT_BASED_CATEGORIES, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
@@ -157,7 +157,7 @@ import {
   getEventUseTimes,
   type ReagentUsage,
   type ReagentUsageList,
-} from '@/api/reagentusage'
+} from '@/api/reagentUsage'
 import { dateStr } from '@/utils/date'
 import { EventTypeMap } from '@/constants/reagentUsage'
 const showUsageListPopup = ref(false)

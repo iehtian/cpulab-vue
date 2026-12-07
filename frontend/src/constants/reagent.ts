@@ -17,7 +17,7 @@ export const CATEGORY_MAP: Record<
   [ReagentCategory.CHROMATOGRAPHY]: { text: '色谱级', type: 'success' },
 }
 
-export const categoryColumns = Object.entries(CATEGORY_MAP).map(([value, { text }]) => ({
+export const CATEGORY_COLUMNS = Object.entries(CATEGORY_MAP).map(([value, { text }]) => ({
   text,
   value: Number(value),
 }))

@@ -50,7 +50,7 @@ export async function getNeed2RestockReagents(): Promise<Reagent[]> {
   return response.data.reagents || []
 }
 
-export async function getCommonUsedReagents(userId: number): Promise<ReagentTimes[]> {
+export async function getFrequentlyUsedReagents(userId: number): Promise<ReagentTimes[]> {
   const response = await service.get(`/api/reagent/get_common_used_reagents/${userId}`)
   return response.data.reagents || []
 }

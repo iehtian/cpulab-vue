@@ -19,8 +19,8 @@
 import { ref, onMounted, computed } from 'vue'
 import ReagentList from '@/components/ReagentList.vue'
 import ReagentDetailActions from '@/components/ReagentDetailActions.vue'
-import { getCommonUsedReagents } from '@/api/reagent'
-import type { ReagentTimes } from '@/api/reagent'
+import { getFrequentlyUsedReagents } from '@/api/reagents'
+import type { ReagentTimes } from '@/api/reagents'
 import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
@@ -30,7 +30,7 @@ const commonUsedReagents = ref<ReagentTimes[]>([])
 const fetchCommonUsedReagents = async () => {
   if (userStore.userId === null) return
   try {
-    commonUsedReagents.value = await getCommonUsedReagents(userStore.userId)
+    commonUsedReagents.value = await getFrequentlyUsedReagents(userStore.userId)
   } catch (err) {
     console.error('获取常用试剂失败:', err)
   }

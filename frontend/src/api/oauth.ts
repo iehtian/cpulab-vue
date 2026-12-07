@@ -1,0 +1,28 @@
+import service from '@/utils/request'
+
+export interface OAuthClient {
+  clientName: string
+}
+
+export async function getOAuthClientInfo(clientId: string): Promise<OAuthClient> {
+  const response = await service.get('/api/oauth/client-info', {
+    params: { client_id: clientId },
+  })
+  return { clientName: response.data.client_name }
+}
+
+/** 后端不直接 302（避免 axios 跟随跨域重定向），返回回调地址由前端整页跳转 */
+export async function authorizeOAuthClient(params: {
+  clientId: string
+  redirectUri: string
+  state: string
+}): Promise<string> {
+  const response = await service.get('/api/oauth/authorize', {
+    params: {
+      client_id: params.clientId,
+      redirect_uri: params.redirectUri,
+      state: params.state,
+    },
+  })
+  return response.data.redirect
+}

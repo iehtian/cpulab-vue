@@ -124,7 +124,7 @@
   >
     <van-picker
       v-model="categoryPickerValue"
-      :columns="categoryColumns"
+      :columns="CATEGORY_COLUMNS"
       @confirm="onCategoryConfirm"
       @cancel="showCategoryPicker = false"
     />
@@ -138,11 +138,11 @@ import { showToast } from 'vant'
 import ZoneDisplayNode from '@/components/ZoneDisplayNode.vue'
 import ReagentList from '@/components/ReagentList.vue'
 import ReagentDetailActions from '@/components/ReagentDetailActions.vue'
-import { categoryColumns, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
+import { CATEGORY_COLUMNS, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
 import { getZonesBySpace } from '@/api/zones'
 import type { Zone } from '@/api/zones'
-import { upsertReagent, getReagentsByZone } from '@/api/reagent'
-import type { Reagent, ReagentPayload } from '@/api/reagent'
+import { upsertReagent, getReagentsByZone } from '@/api/reagents'
+import type { Reagent, ReagentPayload } from '@/api/reagents'
 
 import { useUserStore } from '@/stores/user'
 
@@ -165,7 +165,7 @@ const initialForm = () => ({
 const form = reactive(initialForm())
 // 显示文本直接派生自 form.category，新增/编辑/重置三条路径都不用单独维护
 const categoryText = computed(
-  () => categoryColumns.find((c) => c.value === form.category)?.text ?? '普通试剂',
+  () => CATEGORY_COLUMNS.find((c) => c.value === form.category)?.text ?? '普通试剂',
 )
 const showCategoryPicker = ref(false)
 // 滚动过程只改中间变量，点取消丢弃、点确认才写入 form.category

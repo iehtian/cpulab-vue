@@ -2,8 +2,8 @@ import { ref, watch } from 'vue'
 import type { Ref } from 'vue'
 import { showSuccessToast } from 'vant'
 import { dateStr } from '@/utils/date'
-import { getBookings, submitBookings, cancelBookings } from '@/api/booking'
-import type { BookingInfo } from '@/api/booking'
+import { getBookings, submitBookings, cancelBookings } from '@/api/bookings'
+import type { BookingInfo } from '@/api/bookings'
 
 export function useReservation(deviceId: Ref<string>, date: Ref<Date>) {
   const bookingSlots = ref<number[]>([])
