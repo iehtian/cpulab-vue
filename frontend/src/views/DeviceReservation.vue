@@ -67,7 +67,7 @@
           :style="{ 'background-color': bookedSlots[slottime.date]?.[slottime.id]?.color }"
           @click="toggleSelect(slottime)"
         >
-          <div class="slot-time">{{ bookedSlots[slottime.date]?.[slottime.id]?.user_name }}</div>
+          <div class="slot-time">{{ bookedSlots[slottime.date]?.[slottime.id]?.userName }}</div>
         </div>
       </div>
     </div>
@@ -173,10 +173,10 @@ function dedupeUserNames(bookings: Record<number, BookingInfo>[]) {
   for (const date of bookings) {
     let lastUserName = ''
     for (const [, value] of Object.entries(date)) {
-      if (value.user_name !== lastUserName) {
-        lastUserName = value.user_name
+      if (value.userName !== lastUserName) {
+        lastUserName = value.userName
       } else {
-        value.user_name = ''
+        value.userName = ''
       }
     }
   }

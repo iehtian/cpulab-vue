@@ -3,6 +3,21 @@ import { EventType } from '@/constants/reagentUsage'
 
 export interface ReagentUsage {
   id: number
+  reagentId: number
+  userName: string
+  amount?: number
+  remainingAfter?: number
+  usageTime: string
+  eventType: EventType
+}
+export interface ReagentUsageList {
+  total: number
+  records: ReagentUsage[]
+}
+
+/** 后端返回 snake_case 字段，在 api 层统一转换为 camelCase */
+interface ReagentUsageDto {
+  id: number
   reagent_id: number
   user_name: string
   amount?: number
@@ -10,9 +25,17 @@ export interface ReagentUsage {
   usage_time: string
   event_type: EventType
 }
-export interface ReagentUsageList {
-  total: number
-  records: ReagentUsage[]
+
+function toReagentUsage(dto: ReagentUsageDto): ReagentUsage {
+  return {
+    id: dto.id,
+    reagentId: dto.reagent_id,
+    userName: dto.user_name,
+    amount: dto.amount,
+    remainingAfter: dto.remaining_after,
+    usageTime: dto.usage_time,
+    eventType: dto.event_type,
+  }
 }
 
 export async function addReagentUsage(
@@ -39,7 +62,11 @@ export async function getReagentUsageByDate(
       end_time: endTime,
     },
   })
-  return response.data.usage_range
+  const data = response.data.usage_range
+  return {
+    total: data.total ?? 0,
+    records: (data.records || []).map(toReagentUsage),
+  }
 }
 
 export async function outputReagentUsageToExcel(

@@ -17,7 +17,7 @@ def upsert_reagent():
         zone_id = data.get("zone_id")
         user_id = data.get("user_id")
         name = data.get("name")
-        cas_number = data.get("CAS_number")
+        cas_number = data.get("cas_number")
         category = data.get("category")
         capacity = data.get("capacity")
         bottle_count = data.get("bottle_count")

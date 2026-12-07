@@ -114,7 +114,7 @@ def set_needs_restock(reagent_id, needs_restock):
             """),
             (needs_restock, reagent_id),
         )
-    logger.info(f"Reagent need2restock updated for reagent_id={reagent_id}.")
+    logger.info(f"Reagent needs_restock updated for reagent_id={reagent_id}.")
 
 
 def get_reagents_by_zone(zone_id):
@@ -141,15 +141,15 @@ def get_reagents_by_zone(zone_id):
         reagents = [
             {
                 "id": row[0],
-                "zoneId": row[1],
+                "zone_id": row[1],
                 "name": row[2],
-                "casNumber": row[3],
+                "cas_number": row[3],
                 "unit": row[4],
                 "category": row[5],
                 "capacity": float(row[6]) if row[6] is not None else None,
-                "bottleCount": row[7],
-                "need2restock": row[8],
-                "lastRemainder": row[9],
+                "bottle_count": row[7],
+                "needs_restock": row[8],
+                "last_remainder": row[9],
             }
             for row in rows
         ]
@@ -210,15 +210,15 @@ def get_needs_restock_reagents():
         reagents = [
             {
                 "id": row[0],
-                "zoneId": row[1],
+                "zone_id": row[1],
                 "name": row[2],
-                "casNumber": row[3],
+                "cas_number": row[3],
                 "unit": row[4],
                 "category": row[5],
                 "capacity": float(row[6]) if row[6] is not None else None,
-                "bottleCount": row[7],
-                "need2restock": row[8],
-                "lastRemainder": row[9],
+                "bottle_count": row[7],
+                "needs_restock": row[8],
+                "last_remainder": row[9],
             }
             for row in rows
         ]
@@ -256,16 +256,16 @@ def get_frequently_used_reagents(user_id):
         reagents = [
             {
                 "id": row[0],
-                "zoneId": row[1],
+                "zone_id": row[1],
                 "name": row[2],
-                "casNumber": row[3],
+                "cas_number": row[3],
                 "unit": row[4],
                 "category": row[5],
                 "capacity": float(row[6]) if row[6] is not None else None,
-                "bottleCount": row[7],
-                "need2restock": row[8],
+                "bottle_count": row[7],
+                "needs_restock": row[8],
                 "times": row[9],
-                "lastRemainder": row[10],
+                "last_remainder": row[10],
             }
             for row in rows
         ]
@@ -318,15 +318,15 @@ def get_all_reagents():
         return [
             {
                 "id": row[0],
-                "zoneId": row[1],
+                "zone_id": row[1],
                 "name": row[2],
-                "casNumber": row[3],
+                "cas_number": row[3],
                 "unit": row[4],
                 "category": row[5],
                 "capacity": float(row[6]) if row[6] is not None else None,
-                "bottleCount": row[7],
-                "need2restock": row[8],
-                "lastRemainder": row[9],
+                "bottle_count": row[7],
+                "needs_restock": row[8],
+                "last_remainder": row[9],
                 "sites": row[10] if row[10] is not None else [],
             }
             for row in rows

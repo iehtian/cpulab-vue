@@ -21,7 +21,7 @@ async function identifyWidget() {
       headers: { Authorization: `Bearer ${token}` },
     })
     if (!res.ok) return
-    const { ssoToken } = await res.json()
+    const { sso_token: ssoToken } = await res.json()
     if (ssoToken) {
       window.Quackback?.('identify', { ssoToken })
       widgetIdentified = true
@@ -44,16 +44,12 @@ export const useUserStore = defineStore('user', () => {
 
     try {
       const data = res.data
-      console.log('解析认证响应:', data)
       if (data) {
         loggedIn.value = !!data.logged_in
         if (!!data.user_id) userId.value = data.user_id
         if (!!data.user_name) userName.value = data.user_name
         if (loggedIn.value) identifyWidget()
       }
-    } catch (error) {
-      console.error('解析认证响应时出错:', error)
-      throw error // 继续抛出错误，以便上层处理
     } finally {
       loaded.value = true
     }
@@ -71,8 +67,6 @@ export const useUserStore = defineStore('user', () => {
   // 注册功能
   async function register(username: string, email: string, phone: string, password: string) {
     const requestBody = { user_name: username, email, phone, password }
-    console.log('发送的注册请求体:', requestBody) // 调试日志
-
     const res = await service.post('/api/register', requestBody)
     const data = res.data
     if (data.access_token) {

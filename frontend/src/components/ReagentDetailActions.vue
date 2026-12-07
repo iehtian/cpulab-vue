@@ -13,9 +13,9 @@
       </van-button>
       <van-button
         type="danger"
-        @click="reagent && requestRestock(reagent.id, !reagent.need2restock)"
+        @click="reagent && requestRestock(reagent.id, !reagent.needsRestock)"
       >
-        {{ reagent?.need2restock ? '完成补货' : '需要补货' }}
+        {{ reagent?.needsRestock ? '完成补货' : '需要补货' }}
       </van-button>
       <van-button
         v-if="
@@ -121,19 +121,19 @@
           class="usage-row"
           :class="{ 'usage-row--compact': !showAmountCols }"
         >
-          <span>{{ item.user_name }}</span>
-          <span>{{ item.usage_time.slice(0, 16) }}</span>
+          <span>{{ item.userName }}</span>
+          <span>{{ item.usageTime.slice(0, 16) }}</span>
           <span v-if="showAmountCols">{{
             item.amount != null || item.amount === 0
               ? item.amount + (REAGENT_UNITS.at(reagent?.unit ?? 0) ?? 'ml')
               : '—'
           }}</span>
           <span v-if="showAmountCols">{{
-            item.remaining_after != null
-              ? item.remaining_after + (REAGENT_UNITS.at(reagent?.unit ?? 0) ?? 'ml')
+            item.remainingAfter != null
+              ? item.remainingAfter + (REAGENT_UNITS.at(reagent?.unit ?? 0) ?? 'ml')
               : '—'
           }}</span>
-          <span v-if="showAmountCols">{{ EventTypeMap[item.event_type]?.text }}</span>
+          <span v-if="showAmountCols">{{ EventTypeMap[item.eventType]?.text }}</span>
         </div>
       </div>
     </div>
@@ -208,9 +208,9 @@ const confirmUsage = async (usageInput: string) => {
   }
 }
 
-const requestRestock = async (reagentId: number, need2restock: boolean) => {
+const requestRestock = async (reagentId: number, needsRestock: boolean) => {
   try {
-    await markReagentNeedsRestock(reagentId, need2restock)
+    await markReagentNeedsRestock(reagentId, needsRestock)
     emit('refresh')
     visible.value = false
   } catch (error) {

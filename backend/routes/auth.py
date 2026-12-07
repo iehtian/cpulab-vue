@@ -110,7 +110,7 @@ def widget_sso():
         claims["name"] = user["user_name"]
 
     sso_token = jwt.encode(claims, secret, algorithm="HS256")
-    return jsonify({"ssoToken": sso_token})
+    return jsonify({"sso_token": sso_token})
 
 
 @bp.route("/login", methods=["POST"])

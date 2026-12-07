@@ -65,7 +65,7 @@
         @click="toggleSelect(sid)"
       >
         <span class="slot-time">
-          {{ dayBookings?.[sid]?.user_name ?? timeLabels.at(sid) }}
+          {{ dayBookings?.[sid]?.userName ?? timeLabels.at(sid) }}
         </span>
       </van-grid-item>
     </van-grid>
@@ -110,7 +110,7 @@
         :key="item.userName"
       >
         <van-col span="12">{{ item.userName }}</van-col>
-        <van-col span="12">{{ formatDate(item.lastServed) ?? '-' }}</van-col>
+        <van-col span="12">{{ formatDate(item.lastServed) }}</van-col>
       </van-row>
     </van-list>
   </van-dialog>
@@ -131,7 +131,7 @@ const userStore = useUserStore()
 const route = useRoute()
 const router = useRouter()
 const devicesInfo = computed(() => getDeviceById(deviceId.value))
-const duty = ref([])
+const duty = ref<string[]>([])
 const dutyRoster = ref<RosterMember[]>([])
 const showDutyList = ref(false)
 
@@ -139,8 +139,6 @@ async function fetchDuty() {
   if (!devicesInfo.value) return
   duty.value = await getDutyLog(devicesInfo.value.id, dateStr(getMonday(date.value)))
   dutyRoster.value = await getDutyRoster(devicesInfo.value.id, dateStr(getMonday(date.value)))
-  console.log('duty', duty.value)
-  console.log('dutyRoster', dutyRoster.value)
 }
 
 // 设备 ID 来自路由参数；未知设备直接退回列表页
@@ -197,14 +195,14 @@ function toggleCancelingSlot(id: number) {
 
 function isBookedByOther(id: number) {
   if (dayBookings.value.hasOwnProperty(id)) {
-    return dayBookings.value[id]?.user_name !== userStore.userName
+    return dayBookings.value[id]?.userName !== userStore.userName
   }
   return false
 }
 
 function isOwnBooking(id: number) {
   if (dayBookings.value.hasOwnProperty(id)) {
-    return dayBookings.value[id]?.user_name === userStore.userName
+    return dayBookings.value[id]?.userName === userStore.userName
   }
   return false
 }
@@ -228,7 +226,7 @@ const onDateConfirm = (selectedDate: Date) => {
 function changeSelectedDate(offset: number) {
   date.value = changeDate(date.value, offset)
 }
-const formatDate = (dateStr: string) => {
+const formatDate = (dateStr: string | null) => {
   if (!dateStr) return '-'
   const d = new Date(dateStr)
   return `${d.getMonth() + 1}/${d.getDate()}`

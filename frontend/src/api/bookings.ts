@@ -2,6 +2,12 @@ import service from '@/utils/request'
 
 export interface BookingInfo {
   color: string
+  userName: string
+}
+
+/** 后端返回 snake_case 字段，在 api 层统一转换为 camelCase */
+interface BookingInfoDto {
+  color: string
   user_name: string
 }
 
@@ -10,7 +16,13 @@ export async function getBookings(
   date: string,
 ): Promise<Record<number, BookingInfo>> {
   const response = await service.get('/api/booking/all', { params: { instrument, date } })
-  return response.data.bookings || {}
+  const raw: Record<number, BookingInfoDto> = response.data.bookings || {}
+  return Object.fromEntries(
+    Object.entries(raw).map(([slot, info]) => [
+      slot,
+      { color: info.color, userName: info.user_name },
+    ]),
+  )
 }
 
 export async function submitBookings(
@@ -32,9 +44,6 @@ export async function submitBookings(
       slots: slots,
     }
 
-    console.log('发送的数据:', targetData)
-
-    // 使用 axios.post，第二个参数直接传对象
     await service.post('/api/booking/save', targetData)
   } catch (error) {
     return false
