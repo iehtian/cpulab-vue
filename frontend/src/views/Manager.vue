@@ -277,7 +277,6 @@ const fetchNeedsRestockReagents = async () => {
   try {
     const reagents = await getNeedsRestockReagents()
     needsRestockReagents.value = reagents
-    console.log('需要补货的试剂:', reagents)
   } catch (err) {
     console.error('获取需要补货的试剂失败:', err)
   }

@@ -27,7 +27,6 @@ const allReagents = ref<Reagent[]>([])
 const fetchallReagents = async () => {
   try {
     allReagents.value = await getAllReagents()
-    console.log('allReagents', allReagents.value)
   } catch (err) {
     console.error('获取常用试剂失败:', err)
   }
