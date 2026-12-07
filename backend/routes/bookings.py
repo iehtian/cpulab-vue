@@ -90,7 +90,7 @@ def save_bookings():
 
 @bp.route("/booking/cancel", methods=["POST"])
 @jwt_required()
-def cancel_booking():
+def cancel_bookings():
     """取消预约"""
     try:
         current_user_name = get_jwt_identity()
