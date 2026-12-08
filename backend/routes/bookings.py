@@ -26,7 +26,7 @@ def save_bookings():
 
         if not date or not slot_ids:
             logger.warning(
-                "用户 [%s] 提交预约失败 - 缺少必要字段: date=%s, slots=%s",
+                "用户 [{}] 提交预约失败 - 缺少必要字段: date={}, slots={}",
                 current_user_name,
                 date,
                 slot_ids,
@@ -35,14 +35,14 @@ def save_bookings():
 
         if not isinstance(slot_ids, list) or len(slot_ids) == 0:
             logger.warning(
-                "用户 [%s] 提交预约失败 - slots 格式错误: %s",
+                "用户 [{}] 提交预约失败 - slots 格式错误: {}",
                 current_user_name,
                 slot_ids,
             )
             return fail("请至少选择一个时段")
 
         logger.info(
-            "用户 [%s] 请求预约 | 仪器: %s | 日期: %s | 时间段: %s",
+            "用户 [{}] 请求预约 | 仪器: {} | 日期: {} | 时间段: {}",
             current_user_name,
             instrument,
             date,
@@ -55,7 +55,7 @@ def save_bookings():
             for slot in slot_ids:
                 if slot in booked_times:
                     logger.warning(
-                        "用户 [%s] 预约冲突 | 仪器: %s | 日期: %s | 时间段 %s 已被占用",
+                        "用户 [{}] 预约冲突 | 仪器: {} | 日期: {} | 时间段 {} 已被占用",
                         current_user_name,
                         instrument,
                         date,
@@ -69,7 +69,7 @@ def save_bookings():
             successful_slots.append(slot)
 
         logger.info(
-            "用户 [%s] 预约成功 | 仪器: %s | 日期: %s | 时间段: %s | 共 %d 个",
+            "用户 [{}] 预约成功 | 仪器: {} | 日期: {} | 时间段: {} | 共 {} 个",
             current_user_name,
             instrument,
             date,
@@ -102,7 +102,7 @@ def cancel_bookings():
 
         if not date or not slots:
             logger.warning(
-                "用户 [%s] 取消预约失败 - 缺少字段: date=%s, slots=%s",
+                "用户 [{}] 取消预约失败 - 缺少字段: date={}, slots={}",
                 current_user_name,
                 date,
                 slots,
@@ -110,11 +110,11 @@ def cancel_bookings():
             return fail("请选择日期和时段")
 
         if not isinstance(slots, list) or len(slots) == 0:
-            logger.warning("用户 [%s] 取消预约失败 - slots 格式错误: %s", current_user_name, slots)
+            logger.warning("用户 [{}] 取消预约失败 - slots 格式错误: {}", current_user_name, slots)
             return fail("请至少选择一个时段")
 
         logger.info(
-            "用户 [%s] 请求取消预约 | 仪器: %s | 日期: %s | 时间段: %s",
+            "用户 [{}] 请求取消预约 | 仪器: {} | 日期: {} | 时间段: {}",
             current_user_name,
             instrument,
             date,
@@ -124,7 +124,7 @@ def cancel_bookings():
         existing_bookings = db.get_bookings_by_date(instrument, date)
         if not existing_bookings:
             logger.warning(
-                "用户 [%s] 取消预约失败 - 指定日期 %s 无预约记录",
+                "用户 [{}] 取消预约失败 - 指定日期 {} 无预约记录",
                 current_user_name,
                 date,
             )
@@ -134,7 +134,7 @@ def cancel_bookings():
         for slot in slots:
             if slot not in booked_slot_ids:
                 logger.warning(
-                    "用户 [%s] 取消预约失败 - 时间段 %s 在 %s 不存在",
+                    "用户 [{}] 取消预约失败 - 时间段 {} 在 {} 不存在",
                     current_user_name,
                     slot,
                     date,
@@ -144,7 +144,7 @@ def cancel_bookings():
         deleted_count = db.delete_bookings_by_slots(instrument, date, slots)
 
         logger.info(
-            "用户 [%s] 取消预约成功 | 仪器: %s | 日期: %s | 时间段: %s | 共取消 %d 个",
+            "用户 [{}] 取消预约成功 | 仪器: {} | 日期: {} | 时间段: {} | 共取消 {} 个",
             current_user_name,
             instrument,
             date,
@@ -188,7 +188,7 @@ def get_bookings():
     }
 
     logger.debug(
-        "预约查询结果 | 仪器: %s | 日期: %s | 共 %d 条",
+        "预约查询结果 | 仪器: {} | 日期: {} | 共 {} 条",
         instrument,
         date,
         len(bookings_dict),
@@ -217,7 +217,7 @@ def get_user_bookings():
         slot_ids = [slot["time_slot_id"] for slot in user_bookings]
 
         logger.debug(
-            "用户 [%s] 查询个人预约 | 仪器: %s | 日期: %s | 结果: %s",
+            "用户 [{}] 查询个人预约 | 仪器: {} | 日期: {} | 结果: {}",
             current_user_name,
             instrument,
             date,
@@ -239,28 +239,28 @@ def get_booking_users_by_range():
     end = request.args.get("end")
 
     if not start or not end:
-        logger.warning("查询预约用户失败 - 缺少参数: start=%s, end=%s", start, end)
+        logger.warning("查询预约用户失败 - 缺少参数: start={}, end={}", start, end)
         return fail("请指定开始和结束日期")
 
     try:
         start_date = datetime.strptime(start, "%Y-%m-%d").date()
         end_date = datetime.strptime(end, "%Y-%m-%d").date()
     except ValueError:
-        logger.warning("查询预约用户失败 - 日期格式错误: start=%s, end=%s", start, end)
+        logger.warning("查询预约用户失败 - 日期格式错误: start={}, end={}", start, end)
         return fail("日期格式不正确，应为 YYYY-MM-DD（如 2026-10-29）")
 
     if start_date > end_date:
-        logger.warning("查询预约用户失败 - start > end: %s > %s", start, end)
+        logger.warning("查询预约用户失败 - start > end: {} > {}", start, end)
         return fail("开始日期不能晚于结束日期")
 
     if (end_date - start_date).days > 366:
-        logger.warning("查询预约用户失败 - 跨度超限: %s ~ %s", start, end)
+        logger.warning("查询预约用户失败 - 跨度超限: {} ~ {}", start, end)
         return fail("查询范围不能超过一年")
 
     try:
         users = db.get_booking_users_by_range(instrument, start, end)
         logger.debug(
-            "查询预约用户 | 仪器: %s | 范围: %s~%s | 共 %d 人",
+            "查询预约用户 | 仪器: {} | 范围: {}~{} | 共 {} 人",
             instrument,
             start,
             end,
@@ -268,5 +268,5 @@ def get_booking_users_by_range():
         )
         return jsonify({"users": users})
     except Exception as e:  # noqa: BLE001
-        logger.error("查询预约用户时发生异常: %s", e, exc_info=True)
+        logger.exception("查询预约用户时发生异常: {}", e)
         return fail("查询预约用户失败", 500)

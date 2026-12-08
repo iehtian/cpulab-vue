@@ -51,7 +51,7 @@ def get_daily_plan(user_name: str, date: str) -> list[tuple]:
         cur.execute(dynamic_sql(sql), (user_name, date))
         results = cur.fetchall()
 
-    logger.debug("查询每日计划 | user_name=%s, date=%s, count=%d", user_name, date, len(results))
+    logger.debug("查询每日计划 | user_name={}, date={}, count={}", user_name, date, len(results))
     return results
 
 
@@ -137,7 +137,7 @@ def upsert_plan_field(user_name: str, date: str, field: str, value) -> None:
         else:
             cur.execute(dynamic_sql(insert_sql), (user_id, date, value))
 
-    logger.info("每日计划更新成功 | user_name=%s, date=%s, field=%s", user_name, date, field)
+    logger.info("每日计划更新成功 | user_name={}, date={}, field={}", user_name, date, field)
 
 
 def delete_user_daily_plans(user_name: str) -> None:

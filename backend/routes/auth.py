@@ -199,7 +199,7 @@ def update_profile():
             return fail("请输入验证码")
         if not verification.verify_reset_code(current_user_name, verification_code):
             logger.warning(
-                "更新信息失败 - 用户 [%s] 提供的验证码无效或已过期",
+                "更新信息失败 - 用户 [{}] 提供的验证码无效或已过期",
                 current_user_name,
             )
             return fail("验证码错误或已过期，请重新获取")
@@ -223,7 +223,7 @@ def update_profile():
             updated_fields.append("phone")
 
         logger.info(
-            "用户 [%s] 更新个人信息成功 | 修改字段: %s",
+            "用户 [{}] 更新个人信息成功 | 修改字段: {}",
             current_user_name,
             updated_fields,
         )
