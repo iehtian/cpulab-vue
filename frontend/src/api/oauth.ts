@@ -42,3 +42,19 @@ export async function resetPassword(username: string, code: string, password: st
   })
   return response.data.message
 }
+
+export async function updatePassword(password: string, code: string) {
+  const response = await service.post('/api/update_profile', {
+    new_password: password,
+    verify_code: code,
+  })
+  return response.data.message
+}
+
+export async function updateEmail(email: string, code: string) {
+  const response = await service.post('/api/update_profile', {
+    new_email: email,
+    verify_code: code,
+  })
+  return response.data.message
+}
