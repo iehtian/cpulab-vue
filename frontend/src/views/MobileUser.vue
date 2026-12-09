@@ -101,7 +101,7 @@ import { showFailToast, showSuccessToast } from 'vant'
 import { useUserStore } from '@/stores/user.ts'
 import { isLauncherHidden, setLauncherHidden } from '@/utils/quackback.ts'
 import type { FieldRule, FieldType } from 'vant'
-import { sendResetCode } from '@/api/oauth'
+import { sendResetCode, resetPassword } from '@/api/oauth'
 const userStore = useUserStore()
 interface FieldConfig {
   label: string
@@ -112,11 +112,6 @@ interface FieldConfig {
 // 反馈悬浮球显隐开关（持久化到 localStorage，并通知 Quackback SDK）
 const launcherVisible = ref(!isLauncherHidden())
 watch(launcherVisible, (visible) => setLauncherHidden(!visible))
-
-const isRegister = ref(false)
-const username = ref('')
-const password = ref('')
-const email = ref('')
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 type Mode = 'login' | 'register' | 'forgot'
@@ -196,9 +191,6 @@ const displayName = computed(() => {
   return info || '未知用户'
 })
 
-function toggleMode() {
-  isRegister.value = !isRegister.value
-}
 const counting = ref(false)
 const seconds = ref(60)
 let timer: number | undefined
@@ -239,17 +231,23 @@ const goFeedbackPlatform = () => {
 }
 
 async function onSubmit() {
+  const thisMode = mode.value
   try {
-    if (isRegister.value) {
-      await userStore.register(username.value, email.value, '', password.value)
-      showSuccessToast('注册成功')
-    } else {
-      await userStore.login(username.value, password.value)
-      showSuccessToast('登录成功')
+    switch (thisMode) {
+      case 'login':
+        await userStore.login(form.username, form.password)
+        break
+      case 'register':
+        await userStore.register(form.username, form.email, '', form.password)
+        break
+      case 'forgot':
+        await resetPassword(form.username, form.code, form.password)
+        break
     }
   } catch (error) {
-    console.error(isRegister.value ? '注册失败:' : '登录失败:', error)
-    showFailToast(isRegister.value ? '注册失败，请稍后重试' : '登录失败，请检查用户名或密码')
+    console.error(error)
+    showFailToast('操作失败，请稍后重试')
+    return
   }
 }
 </script>
