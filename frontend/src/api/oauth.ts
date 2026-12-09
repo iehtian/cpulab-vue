@@ -26,3 +26,10 @@ export async function authorizeOAuthClient(params: {
   })
   return response.data.redirect
 }
+
+export async function sendResetCode(username: string) {
+  const response = await service.post('/api/send_reset_code', {
+    username: username,
+  })
+  return response.data.message
+}

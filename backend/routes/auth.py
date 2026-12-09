@@ -240,7 +240,7 @@ def send_reset_code():
     try:
         data = request.get_json()
         user_name = data.get("user_name")
-        method = data.get("method", "sms")
+        method = data.get("method", "email")
 
         if not user_name:
             return fail("请输入姓名")

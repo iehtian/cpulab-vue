@@ -49,30 +49,11 @@
       <van-form @submit="onSubmit">
         <van-cell-group inset>
           <van-field
-            v-model="username"
-            name="username"
-            label="用户名"
-            placeholder="请输入用户名"
-            :rules="[{ required: true, message: '请填写用户名' }]"
-          />
-          <van-field
-            v-model="password"
-            type="password"
-            name="password"
-            label="密码"
-            placeholder="请输入密码"
-            :rules="[{ required: true, message: '请填写密码' }]"
-          />
-          <van-field
-            v-if="isRegister"
-            v-model="email"
-            name="email"
-            label="邮箱"
-            placeholder="请输入邮箱"
-            :rules="[
-              { required: true, message: '请填写邮箱' },
-              { pattern: emailPattern, message: '邮箱格式不正确' },
-            ]"
+            v-for="name in cfg.fields"
+            :key="name"
+            v-model="form[name]"
+            :name="name"
+            v-bind="FIELDS[name]"
           />
         </van-cell-group>
         <div class="btn-zone">
@@ -82,28 +63,52 @@
             type="primary"
             native-type="submit"
           >
-            {{ isRegister ? '注册并登录' : '登录' }}
+            {{ cfg.submit }}
           </van-button>
-          <div
-            class="switch-link"
-            @click="toggleMode"
+          <van-button
+            round
+            block
+            type="primary"
+            :disabled="counting"
+            v-if="mode === 'forgot'"
+            @click="sendCode(form.username)"
           >
-            {{ isRegister ? '已有账号？返回登录' : '没有账号？立即注册' }}
-          </div>
+            {{ counting ? `${seconds}s 后重发` : '发送验证码' }}
+          </van-button>
         </div>
       </van-form>
+      <div class="switch-links">
+        <template
+          v-for="value in switchlinks"
+          :key="value.text"
+        >
+          <div
+            v-if="!value.hidden()"
+            class="switch-link"
+            @click="value.change"
+          >
+            {{ value.text }}
+          </div>
+        </template>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, reactive } from 'vue'
 import { showFailToast, showSuccessToast } from 'vant'
 import { useUserStore } from '@/stores/user.ts'
 import { isLauncherHidden, setLauncherHidden } from '@/utils/quackback.ts'
-
+import type { FieldRule, FieldType } from 'vant'
+import { sendResetCode } from '@/api/oauth'
 const userStore = useUserStore()
-
+interface FieldConfig {
+  label: string
+  placeholder?: string
+  type?: FieldType
+  rules: FieldRule[]
+}
 // 反馈悬浮球显隐开关（持久化到 localStorage，并通知 Quackback SDK）
 const launcherVisible = ref(!isLauncherHidden())
 watch(launcherVisible, (visible) => setLauncherHidden(!visible))
@@ -114,7 +119,78 @@ const password = ref('')
 const email = ref('')
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+type Mode = 'login' | 'register' | 'forgot'
+const mode = ref<Mode>('login')
+const form = reactive({ username: '', password: '', email: '', code: '' })
+const FIELDS = {
+  username: {
+    label: '用户名',
+    placeholder: '请输入用户名',
+    rules: [{ required: true, message: '请填写用户名' }],
+  },
+  password: {
+    label: '密码',
+    type: 'password',
+    placeholder: '请输入密码',
+    rules: [{ required: true, message: '请填写密码' }],
+  },
+  email: {
+    label: '邮箱',
+    placeholder: '请输入邮箱',
+    rules: [
+      { required: true, message: '请填写邮箱' },
+      { pattern: emailPattern, message: '邮箱格式不正确' },
+    ],
+  },
+  code: {
+    label: '验证码',
+    placeholder: '请输入验证码',
+    rules: [{ required: true, message: '请填写验证码' }],
+  },
+} satisfies Record<string, FieldConfig>
 
+const MODES: Record<
+  Mode,
+  {
+    fields: (keyof typeof FIELDS)[]
+    submit: string
+  }
+> = {
+  login: { fields: ['username', 'password'], submit: '登录' },
+  register: { fields: ['username', 'password', 'email'], submit: '注册并登录' },
+  forgot: { fields: ['username', 'code', 'password'], submit: '重置密码并登录' },
+}
+const cfg = computed(() => MODES[mode.value])
+
+const switchlinks = [
+  {
+    text: '登录',
+    change: () => {
+      mode.value = 'login'
+    },
+    hidden: () => {
+      return mode.value === 'login'
+    },
+  },
+  {
+    text: '注册',
+    change: () => {
+      mode.value = 'register'
+    },
+    hidden: () => {
+      return mode.value === 'register'
+    },
+  },
+  {
+    text: '忘记密码',
+    change: () => {
+      mode.value = 'forgot'
+    },
+    hidden: () => {
+      return mode.value === 'forgot'
+    },
+  },
+]
 const displayName = computed(() => {
   const info = userStore.userName
   return info || '未知用户'
@@ -122,6 +198,36 @@ const displayName = computed(() => {
 
 function toggleMode() {
   isRegister.value = !isRegister.value
+}
+const counting = ref(false)
+const seconds = ref(60)
+let timer: number | undefined
+
+function startCountdown() {
+  counting.value = true
+  seconds.value = 60
+  timer = window.setInterval(() => {
+    seconds.value -= 1
+    if (seconds.value <= 0) {
+      clearInterval(timer)
+      counting.value = false
+    }
+  }, 1000)
+}
+
+async function sendCode(username: string) {
+  if (username === '') {
+    showFailToast('请填写用户名')
+    return
+  }
+  try {
+    await sendResetCode(username)
+  } catch (error) {
+    showFailToast('发送验证码失败，请稍后重试')
+    return
+  }
+  showSuccessToast('验证码已发送')
+  startCountdown()
 }
 
 const goOldVersion = () => {
@@ -156,11 +262,22 @@ async function onSubmit() {
 
 .btn-zone {
   margin: 24px 16px 0;
+  display: flex;
+  gap: 12px;
+}
+
+.btn-zone .van-button {
+  flex: 1;
+}
+
+.switch-links {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
 }
 
 .switch-link {
-  margin-top: 16px;
-  text-align: center;
   color: #1989fa;
   font-size: 14px;
 }
