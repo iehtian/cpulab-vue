@@ -46,6 +46,7 @@
         v-model:show="showCalendar"
         :show-confirm="false"
         @confirm="onDateConfirm"
+        :min-date="new Date(2026, 1, 1)"
       />
     </div>
 
