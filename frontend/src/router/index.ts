@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { getDeviceById } from '@/config/devices'
+import Platformview from '@/components/PlatformView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -13,7 +14,7 @@ const router = createRouter({
     {
       path: '/devices',
       name: 'DeviceList',
-      component: () => import('../views/DeviceList.vue'),
+      component: () => import('../views/mobile/DeviceList.vue'),
       meta: {
         title: '仪器',
         isTabPage: true,
@@ -22,16 +23,19 @@ const router = createRouter({
     {
       path: '/devices/:deviceId',
       name: 'Device',
-      component: () => import('../views/DeviceMobile.vue'),
+      component: Platformview,
       meta: {
         title: (route: RouteLocationNormalizedLoaded) =>
           getDeviceById(String(route.params.deviceId))?.name ?? '设备预约',
+      },
+      props: {
+        mobile: () => import('../views/mobile/DeviceMobile.vue'),
       },
     },
     {
       path: '/user',
       name: 'User',
-      component: () => import('../views/MobileUser.vue'),
+      component: () => import('../views/mobile/MobileUser.vue'),
       meta: {
         title: '我的',
         isTabPage: true,
@@ -40,7 +44,7 @@ const router = createRouter({
     {
       path: '/manager',
       name: 'Manager',
-      component: () => import('../views/Manager.vue'),
+      component: () => import('../views/mobile/Manager.vue'),
       meta: {
         title: '试剂',
         isTabPage: true,
@@ -49,7 +53,7 @@ const router = createRouter({
     {
       path: '/spaces/:id',
       name: 'Spaces',
-      component: () => import('../views/Spaces.vue'),
+      component: () => import('../views/mobile/Spaces.vue'),
       meta: {
         title: '空间详情',
       },
@@ -57,7 +61,7 @@ const router = createRouter({
     {
       path: '/restock',
       name: 'Restock',
-      component: () => import('../views/ReagentRestock.vue'),
+      component: () => import('../views/mobile/ReagentRestock.vue'),
       meta: {
         title: '补货',
       },
@@ -73,7 +77,7 @@ const router = createRouter({
     {
       path: '/reagent-search',
       name: 'ReagentSearch',
-      component: () => import('../views/ReagentSearch.vue'),
+      component: () => import('../views/mobile/ReagentSearch.vue'),
       meta: {
         title: '搜索',
       },

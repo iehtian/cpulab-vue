@@ -5,7 +5,7 @@
 
 <script setup lang="ts">
 import { useUserStore } from '@/stores/user.ts'
-import UserLogin from '@/views/UserLogin.vue'
-import UserLogout from '@/views/UserLogout.vue'
+import UserLogin from '@/views/mobile/UserLogin.vue'
+import UserLogout from '@/views/mobile/UserLogout.vue'
 const userStore = useUserStore()
 </script>
