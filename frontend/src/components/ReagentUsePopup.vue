@@ -10,9 +10,10 @@
     <van-field
       v-model="usageInput"
       type="number"
-      label="记录用量"
+      :label="`记录用量(${REAGENT_UNITS[unit]})`"
       :placeholder="`请输入用量（${REAGENT_UNITS[unit]}）`"
       :formatter="limitDecimals"
+      :error-message="`注意，单位是${REAGENT_UNITS[unit]}`"
     />
   </van-dialog>
 </template>
