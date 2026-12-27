@@ -110,6 +110,39 @@ def mark_reagent_needs_restock():
         return fail("更新试剂补货状态失败", 500)
 
 
+@bp.route("/reagent/move", methods=["POST"])
+@jwt_required()
+def move_reagent():
+    """把试剂移动到另一个区域"""
+    try:
+        data = request.get_json()
+        reagent_id = data.get("reagent_id")
+        zone_id = data.get("zone_id")
+        user_id = data.get("user_id")
+
+        if not reagent_id or not zone_id:
+            return fail("缺少试剂或目标区域信息，请刷新后重试")
+        if not user_id:
+            return fail("缺少用户信息，请刷新后重试")
+
+        source_zone_id = db.move_reagent(reagent_id, zone_id)
+        logger.info(
+            "试剂已移动| 试剂ID: {}, 源区域ID: {}, 目标区域ID: {}, 用户ID: {}",
+            reagent_id,
+            source_zone_id,
+            zone_id,
+            user_id,
+        )
+        return jsonify({"message": "试剂已移动"})
+
+    except ValueError as e:
+        logger.warning("移动试剂失败: {}", e)
+        return fail(str(e), 400)
+    except Exception as e:  # noqa: BLE001
+        logger.exception("移动试剂时发生异常: {}", e)
+        return fail("移动试剂失败", 500)
+
+
 @bp.route("/reagent/get_needs_restock_reagents", methods=["GET"])
 def get_needs_restock_reagents():
     """获取所有需要补货的试剂"""

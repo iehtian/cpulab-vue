@@ -1,3 +1,5 @@
+from psycopg.errors import UniqueViolation
+
 from database.pgsql_config import (
     REAGENT_TABLE,
     REAGENT_USAGE_TABLE,
@@ -115,6 +117,58 @@ def set_needs_restock(reagent_id, needs_restock):
             (needs_restock, reagent_id),
         )
     logger.info(f"Reagent needs_restock updated for reagent_id={reagent_id}.")
+
+
+def move_reagent(reagent_id, target_zone_id):
+    """把试剂移动到目标区域，保留 id 与全部取用历史；返回源区域 ID"""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT zone_id, name FROM {REAGENT_TABLE}
+            WHERE id = %s
+            FOR UPDATE
+            """),
+            (reagent_id,),
+        )
+        row = cur.fetchone()
+        if row is None:
+            raise ValueError("该试剂不存在或已被删除")
+        source_zone_id, name = row
+
+        cur.execute(
+            dynamic_sql(f"SELECT 1 FROM {ZONE_TABLE} WHERE id = %s"),
+            (target_zone_id,),
+        )
+        if cur.fetchone() is None:
+            raise ValueError("目标区域不存在")
+
+        if source_zone_id == target_zone_id:
+            raise ValueError("试剂已在该区域")
+
+        cur.execute(
+            dynamic_sql(f"""
+            SELECT 1 FROM {REAGENT_TABLE}
+            WHERE zone_id = %s AND name = %s
+            """),
+            (target_zone_id, name),
+        )
+        if cur.fetchone() is not None:
+            raise ValueError("目标区域已存在同名试剂")
+
+        try:
+            cur.execute(
+                dynamic_sql(f"UPDATE {REAGENT_TABLE} SET zone_id = %s WHERE id = %s"),
+                (target_zone_id, reagent_id),
+            )
+        except UniqueViolation as e:
+            # 并发下两个移动同时写入同一区域，唯一约束兜底
+            raise ValueError("目标区域已存在同名试剂") from e
+
+    logger.info(
+        f"Reagent moved: reagent_id={reagent_id}, "
+        f"zone {source_zone_id} -> {target_zone_id}."
+    )
+    return source_zone_id
 
 
 def get_reagents_by_zone(zone_id):

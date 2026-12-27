@@ -73,6 +73,10 @@ export async function deleteReagentById(id: number): Promise<void> {
   await service.delete(`/api/reagent/delete/${id}`)
 }
 
+export async function moveReagent(id: number, zoneId: number, userId: number): Promise<void> {
+  await service.post('/api/reagent/move', { reagent_id: id, zone_id: zoneId, user_id: userId })
+}
+
 export async function markReagentNeedsRestock(id: number, needsRestock: boolean): Promise<void> {
   await service.post('/api/reagent/mark_needs_restock', { id, needs_restock: needsRestock })
 }

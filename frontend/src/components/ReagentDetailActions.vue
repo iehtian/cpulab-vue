@@ -70,6 +70,12 @@
         >使用记录
       </van-button>
       <van-button
+        type="primary"
+        @click="showMovePopup = true"
+      >
+        移动
+      </van-button>
+      <van-button
         v-if="editable"
         type="danger"
         @click="emit('edit')"
@@ -100,6 +106,12 @@
   <DeleteDialog
     v-model:visible="showDeleteDialog"
     @confirm="confirmDelete"
+  />
+  <ReagentMovePopup
+    v-model:show="showMovePopup"
+    :reagent="reagent"
+    :submitting="moveSubmitting"
+    @confirm="confirmMove"
   />
   <van-popup
     v-model:show="showUsageListPopup"
@@ -180,12 +192,13 @@
 import { ref, computed, watch } from 'vue'
 import ReagentDetailPopup from '@/components/ReagentDetailPopup.vue'
 import ReagentUsePopup from '@/components/ReagentUsePopup.vue'
+import ReagentMovePopup from '@/components/ReagentMovePopup.vue'
 import DeleteDialog from '@/components/DeleteDialog.vue'
-import { deleteReagentById, markReagentNeedsRestock } from '@/api/reagents'
+import { deleteReagentById, markReagentNeedsRestock, moveReagent } from '@/api/reagents'
 import type { Reagent } from '@/api/reagents'
 import { addReagentUsage, addNewBottle, removeEmptyBottle } from '@/api/reagentUsage'
 import { useUserStore } from '@/stores/user'
-import { showConfirmDialog } from 'vant'
+import { showConfirmDialog, showToast } from 'vant'
 import { COUNT_BASED_CATEGORIES, ReagentCategory, REAGENT_UNITS } from '@/constants/reagent'
 import {
   getReagentUsageByDate,
@@ -432,6 +445,25 @@ const confirmEditUsage = async (usageInput: string) => {
     visible.value = false
   } catch (error) {
     console.error('修改试剂用量失败:', error)
+  }
+}
+
+// 移动：成功后关掉两层弹层并刷新——移走的试剂在当前区域列表里已不存在
+const showMovePopup = ref(false)
+const moveSubmitting = ref(false)
+const confirmMove = async (zoneId: number) => {
+  if (userStore.userId === null || !props.reagent) return
+  moveSubmitting.value = true
+  try {
+    await moveReagent(props.reagent.id, zoneId, userStore.userId)
+    showToast('已移动')
+    showMovePopup.value = false
+    visible.value = false
+    emit('refresh')
+  } catch (error) {
+    console.error('移动试剂失败:', error)
+  } finally {
+    moveSubmitting.value = false
   }
 }
 
