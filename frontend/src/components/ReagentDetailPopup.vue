@@ -31,6 +31,7 @@
       <p v-if="currentReagent.sites">
         <span class="label">存放地点：</span>{{ currentReagent.sites.join('/') }}
       </p>
+      <slot name="last-use" />
     </div>
     <div
       v-permission

@@ -3,6 +3,35 @@
     v-model:show="visible"
     :currentReagent="reagent"
   >
+    <template #last-use>
+      <p class="last-use">
+        <span class="label">最后取用：</span>
+        <span class="last-use__text">{{ lastUseText }}</span>
+        <span
+          v-if="canEditUsage || canRevokeUsage"
+          class="last-use__actions"
+        >
+          <van-button
+            v-if="canEditUsage"
+            size="mini"
+            plain
+            type="primary"
+            @click="openEditUsage"
+          >
+            修改用量
+          </van-button>
+          <van-button
+            v-if="canRevokeUsage"
+            size="mini"
+            plain
+            type="danger"
+            @click="onRevokeUsage"
+          >
+            撤销
+          </van-button>
+        </span>
+      </p>
+    </template>
     <template #action-buttons>
       <van-button
         v-if="reagent?.category !== ReagentCategory.NORMAL"
@@ -59,6 +88,13 @@
   <ReagentUsePopup
     v-model:show="showUsagePopup"
     @confirm="confirmUsage"
+    :unit="reagent?.unit ?? 0"
+  />
+  <ReagentUsePopup
+    v-model:show="showEditPopup"
+    v-model:value="editUsageInput"
+    title="修改用量"
+    @confirm="confirmEditUsage"
     :unit="reagent?.unit ?? 0"
   />
   <DeleteDialog
@@ -155,8 +191,12 @@ import {
   getReagentUsageByDate,
   outputReagentUsageToExcel,
   getEventUseTimes,
+  getLastReagentUse,
+  editReagentUsage,
+  revokeReagentUsage,
   type ReagentUsage,
   type ReagentUsageList,
+  type LastReagentUse,
 } from '@/api/reagentUsage'
 import { dateStr } from '@/utils/date'
 import { EventTypeMap } from '@/constants/reagentUsage'
@@ -327,9 +367,115 @@ watch(
     editable.value = !times
   },
 )
+
+// 最后一次取用：展示用，编辑/撤销仅对本人开放
+const lastUse = ref<LastReagentUse | null>(null)
+
+const loadLastUse = async () => {
+  const reagentId = props.reagent?.id
+  if (reagentId === undefined) {
+    lastUse.value = null
+    return
+  }
+  try {
+    const data = await getLastReagentUse(reagentId)
+    // 期间切换了试剂时丢弃过期响应
+    if (props.reagent?.id === reagentId) lastUse.value = data
+  } catch (error) {
+    console.error('获取最后取用失败:', error)
+  }
+}
+
+watch([visible, () => props.reagent?.id], ([show, id], [, prevId]) => {
+  if (id !== prevId) lastUse.value = null
+  if (show) loadLastUse()
+})
+
+const lastUseAmountText = computed(() => {
+  if (!lastUse.value) return ''
+  if (props.reagent && COUNT_BASED_CATEGORIES.has(props.reagent.category)) return '1 次'
+  if (lastUse.value.amount == null) return '—'
+  return `${lastUse.value.amount} ${REAGENT_UNITS.at(props.reagent?.unit ?? 0) ?? 'ml'}`
+})
+
+const lastUseText = computed(() => {
+  if (!lastUse.value) return '暂无'
+  return `${lastUse.value.userName ?? '未知用户'} ${lastUseAmountText.value}`
+})
+
+const isMineLastUse = computed(
+  () =>
+    lastUse.value !== null &&
+    userStore.userId !== null &&
+    lastUse.value.userId === userStore.userId,
+)
+// 用量编辑仅对有用量语义的类别（危化品/色谱级）开放，撤销对所有类别开放
+const canEditUsage = computed(
+  () => isMineLastUse.value && showAmountCols.value && lastUse.value?.amount != null,
+)
+const canRevokeUsage = computed(() => isMineLastUse.value)
+
+const showEditPopup = ref(false)
+const editUsageInput = ref('')
+
+const openEditUsage = () => {
+  editUsageInput.value = String(lastUse.value?.amount ?? '')
+  showEditPopup.value = true
+}
+
+const confirmEditUsage = async (usageInput: string) => {
+  if (userStore.userId === null || !lastUse.value) return
+  try {
+    await editReagentUsage(lastUse.value.id, userStore.userId, Number(usageInput))
+    emit('refresh')
+    showEditPopup.value = false
+    visible.value = false
+  } catch (error) {
+    console.error('修改试剂用量失败:', error)
+  }
+}
+
+const onRevokeUsage = async () => {
+  if (userStore.userId === null || !lastUse.value) return
+  try {
+    await showConfirmDialog({
+      title: '撤销取用',
+      message: `确认撤销最后一次取用（${lastUseAmountText.value}）？撤销后余量恢复。`,
+    })
+  } catch {
+    return // 取消
+  }
+  try {
+    await revokeReagentUsage(lastUse.value.id, userStore.userId)
+    emit('refresh')
+    visible.value = false
+  } catch (error) {
+    console.error('撤销试剂取用失败:', error)
+  }
+}
 </script>
 
 <style scoped>
+.last-use {
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+  color: #666;
+}
+
+.last-use .label {
+  flex: 0 0 5em; /* 与详情弹层内其它标签对齐 */
+}
+
+.last-use__text {
+  flex: 1;
+}
+
+.last-use__actions {
+  display: flex;
+  gap: 8px;
+}
+
 .date-cell :deep(.van-cell__value) {
   display: flex;
   align-items: center;

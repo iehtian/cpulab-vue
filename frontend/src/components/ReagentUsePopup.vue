@@ -1,7 +1,7 @@
 <template>
   <van-dialog
     v-model:show="visible"
-    title="提示"
+    :title="title"
     show-cancel-button
     confirm-button-text="确定"
     :confirm-button-disabled="!isUsageValid"
@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { REAGENT_UNITS } from '@/constants/reagent'
-defineProps<{ unit: number }>()
+withDefaults(defineProps<{ unit: number; title?: string }>(), { title: '提示' })
 
 const emit = defineEmits<{ confirm: [value: string] }>()
 const visible = defineModel<boolean>('show', { required: true })

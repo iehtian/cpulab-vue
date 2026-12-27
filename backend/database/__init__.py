@@ -22,11 +22,14 @@ from .pgsql_config import get_connection
 from .reagent_usage import (
     add_new_bottle,
     add_reagent_usage,
+    edit_last_reagent_usage,
     get_event_use_times,
+    get_last_reagent_use,
     get_reagent_usage,
     get_reagent_usage_range,
     open_reagent,
     remove_empty_bottle,
+    revoke_last_reagent_usage,
 )
 from .reagents import (
     delete_reagent_by_id,
@@ -58,6 +61,7 @@ __all__ = [
     "delete_space_by_id",
     "delete_user_daily_plans",
     "delete_zone_by_id",
+    "edit_last_reagent_usage",
     "get_all_reagents",
     "get_all_spaces",
     "get_booking_users_by_range",
@@ -71,6 +75,7 @@ __all__ = [
     "get_duty_roster",
     "get_event_use_times",
     "get_frequently_used_reagents",
+    "get_last_reagent_use",
     "get_needs_restock_reagents",
     "get_reagent_usage",
     "get_reagent_usage_range",
@@ -80,6 +85,7 @@ __all__ = [
     "open_reagent",
     "reagent_has_usage",
     "remove_empty_bottle",
+    "revoke_last_reagent_usage",
     "search_user_by_name",
     "set_needs_restock",
     "update_space_name",

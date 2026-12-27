@@ -86,6 +86,69 @@ def add_new_bottle():
         return fail("新增整瓶失败", 500)
 
 
+@bp.route("/reagent/usage/last", methods=["GET"])
+def get_last_reagent_use():
+    """获取指定试剂最新一条取用记录"""
+    try:
+        reagent_id = request.args.get("reagent_id", type=int)
+        if not reagent_id:
+            return fail("缺少试剂信息，请刷新后重试")
+
+        last_use = db.get_last_reagent_use(reagent_id)
+        logger.info(f"Retrieved last reagent use for reagent_id={reagent_id}.")
+        return jsonify({"last_use": last_use})
+    except Exception as e:  # noqa: BLE001
+        logger.exception(f"Error retrieving last reagent use: {e}")
+        return fail("获取最后取用失败", 500)
+
+
+@bp.route("/reagent/usage/edit", methods=["POST"])
+@jwt_required()
+def edit_reagent_usage():
+    """修改本人最后一次取用的用量"""
+    try:
+        data = request.get_json()
+        usage_id = data.get("usage_id")
+        user_id = data.get("user_id")
+        amount = data.get("amount")
+
+        if not usage_id or not user_id:
+            return fail("缺少取用记录或用户信息，请刷新后重试")
+
+        db.edit_last_reagent_usage(usage_id, user_id, amount)
+        logger.info(f"Reagent usage edited: usage_id={usage_id}, user_id={user_id}.")
+        return jsonify({"message": "用量已修改"})
+    except ValueError as e:
+        logger.warning(f"修改试剂用量失败: {e}")
+        return fail(str(e), 400)
+    except Exception as e:  # noqa: BLE001
+        logger.exception(f"Error editing reagent usage: {e}")
+        return fail("修改用量失败", 500)
+
+
+@bp.route("/reagent/usage/revoke", methods=["POST"])
+@jwt_required()
+def revoke_reagent_usage():
+    """撤销本人最后一次取用"""
+    try:
+        data = request.get_json()
+        usage_id = data.get("usage_id")
+        user_id = data.get("user_id")
+
+        if not usage_id or not user_id:
+            return fail("缺少取用记录或用户信息，请刷新后重试")
+
+        db.revoke_last_reagent_usage(usage_id, user_id)
+        logger.info(f"Reagent usage revoked: usage_id={usage_id}, user_id={user_id}.")
+        return jsonify({"message": "取用已撤销"})
+    except ValueError as e:
+        logger.warning(f"撤销试剂取用失败: {e}")
+        return fail(str(e), 400)
+    except Exception as e:  # noqa: BLE001
+        logger.exception(f"Error revoking reagent usage: {e}")
+        return fail("撤销取用失败", 500)
+
+
 @bp.route("/reagent/usage/range", methods=["GET"])
 def get_reagent_usage_range():
     """获取指定时间范围内的试剂使用记录"""

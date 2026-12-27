@@ -50,6 +50,58 @@ export async function addReagentUsage(
   })
 }
 
+export interface LastReagentUse {
+  id: number
+  userId: number | null
+  userName: string | null
+  amount: number | null
+  usageTime: string
+}
+
+interface LastReagentUseDto {
+  id: number
+  user_id: number | null
+  user_name: string | null
+  amount?: number | null
+  usage_time: string
+}
+
+export async function getLastReagentUse(reagentId: number): Promise<LastReagentUse | null> {
+  const response = await service.get('/api/reagent/usage/last', {
+    params: {
+      reagent_id: reagentId,
+    },
+  })
+  const dto: LastReagentUseDto | null = response.data.last_use
+  if (!dto) return null
+  return {
+    id: dto.id,
+    userId: dto.user_id,
+    userName: dto.user_name,
+    amount: dto.amount ?? null,
+    usageTime: dto.usage_time,
+  }
+}
+
+export async function editReagentUsage(
+  usageId: number,
+  userId: number,
+  amount: number,
+): Promise<void> {
+  await service.post('/api/reagent/usage/edit', {
+    usage_id: usageId,
+    user_id: userId,
+    amount: amount,
+  })
+}
+
+export async function revokeReagentUsage(usageId: number, userId: number): Promise<void> {
+  await service.post('/api/reagent/usage/revoke', {
+    usage_id: usageId,
+    user_id: userId,
+  })
+}
+
 export async function getReagentUsageByDate(
   reagentId: number,
   startTime: string,
